@@ -50,16 +50,25 @@ public final class SkinCache {
         Objects.requireNonNull(skin, "skin");
         long now = ticker.getAsLong();
         entries.put(id, new Entry(skin, now));
-        if (entries.size() > maxEntries) {
-            entries.entrySet().removeIf(entry -> now - entry.getValue().storedAt >= ttlNanos);
-            while (entries.size() > maxEntries) {
-                Iterator<UUID> oldest = entries.keySet().iterator();
-                oldest.next();
-                oldest.remove();
-            }
+        purgeExpired(now);
+        while (entries.size() > maxEntries) {
+            Iterator<UUID> oldest = entries.keySet().iterator();
+            oldest.next();
+            oldest.remove();
         }
     }
 
-    public synchronized int size() { return entries.size(); }
-    public synchronized void clear() { entries.clear(); }
+    public synchronized int size() {
+        purgeExpired(ticker.getAsLong());
+        return entries.size();
+    }
+
+    private void purgeExpired(long now) {
+        entries.entrySet().removeIf(entry ->
+                now - entry.getValue().storedAt >= ttlNanos);
+    }
+
+    public synchronized void clear() {
+        entries.clear();
+    }
 }
