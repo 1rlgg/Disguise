@@ -99,22 +99,27 @@ public final class ObservableDisguiseService implements DisguiseService {
 
     @Override public Optional<Disguise> getDisguise(UUID playerId) { return delegate.getDisguise(playerId); }
 
-    @Override public boolean removeDisguise(UUID playerId) {
+    @Override
+    public boolean removeDisguise(UUID playerId) {
         mutationGuard.run();
-        boolean present = delegate.getDisguise(playerId).isPresent();
-        if (present) update(playerId, () -> delegate.removeDisguise(playerId));
-        return present;
+        if (!delegate.getDisguise(playerId).isPresent()) {
+            return false;
+        }
+        update(playerId, () -> delegate.removeDisguise(playerId));
+        return true;
     }
 
-    @Override public void setDisguiseFor(UUID viewerId, Disguise disguise) {
+    @Override
+    public void setDisguiseFor(UUID viewerId, Disguise disguise) {
         mutationGuard.run();
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(disguise, "disguise");
         Disguise before = delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null);
         delegate.setDisguiseFor(viewerId, disguise);
-        if (!viewers.get().contains(viewerId)) return;
-        Disguise after = delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null);
-        notifyChange(viewerId, disguise.getPlayerId(), before, after);
+        if (viewers.get().contains(viewerId)) {
+            Disguise after = delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null);
+            notifyChange(viewerId, disguise.getPlayerId(), before, after);
+        }
     }
 
     @Override public Optional<Disguise> getDisguiseFor(UUID viewerId, UUID subjectId) {
