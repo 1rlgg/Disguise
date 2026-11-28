@@ -106,21 +106,23 @@ public final class InMemoryDisguiseService implements DisguiseService {
         if (cached != null) {
             return cached;
         }
-        Map<String, Integer> names = new HashMap<String, Integer>();
+        Set<String> names = new HashSet<String>();
+        Set<String> duplicates = new HashSet<String>();
         for (Disguise disguise : effective.values()) {
             String name = disguise.getName().toLowerCase(Locale.ROOT);
-            Integer count = names.get(name);
-            names.put(name, count == null ? 1 : count + 1);
+            if (!names.add(name)) {
+                duplicates.add(name);
+            }
         }
 
-        if (names.size() == effective.size()) {
+        if (duplicates.isEmpty()) {
             packetSnapshots.put(viewerId, effective);
             return effective;
         }
 
         Map<UUID, Disguise> filtered = new HashMap<UUID, Disguise>(effective);
         filtered.values().removeIf(disguise ->
-                names.get(disguise.getName().toLowerCase(Locale.ROOT)) > 1);
+                duplicates.contains(disguise.getName().toLowerCase(Locale.ROOT)));
         Map<UUID, Disguise> safe = Collections.unmodifiableMap(filtered);
         packetSnapshots.put(viewerId, safe);
         return safe;

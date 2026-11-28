@@ -179,17 +179,14 @@ public final class ObservableDisguiseService implements DisguiseService {
 
     @Override public void clear() {
         mutationGuard.run();
-        if (!delegate.hasAnySubjects()) {
-            delegate.clear();
-            return;
-        }
         Collection<UUID> recipients = new ArrayList<UUID>(viewers.get());
         List<IdentityTransition> restorations = new ArrayList<IdentityTransition>();
         for (UUID subject : delegate.subjectIds()) {
             for (UUID viewer : recipients) {
                 Disguise previous = delegate.getDisguiseFor(viewer, subject).orElse(null);
-                IdentityTransition.plan(viewer, subject, previous, null)
-                        .ifPresent(restorations::add);
+                if (previous != null) {
+                    restorations.add(new IdentityTransition(viewer, subject, previous, null));
+                }
             }
         }
         delegate.clear();
