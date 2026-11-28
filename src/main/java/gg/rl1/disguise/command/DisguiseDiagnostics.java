@@ -9,60 +9,6 @@ public final class DisguiseDiagnostics {
 
     public DisguiseDiagnostics(boolean tabEnabled, boolean entityEnabled,
                               int pendingRefreshes, int appliedEntries,
-                              int trackedSpawns, int pendingSkins) {
-        this(tabEnabled, entityEnabled, pendingRefreshes, appliedEntries, trackedSpawns, pendingSkins,
-                0, 0, 0, false, 0, 0, 0, 0);
-    }
-
-    public DisguiseDiagnostics(boolean tabEnabled, boolean entityEnabled,
-                              int pendingRefreshes, int appliedEntries,
-                              int trackedSpawns, int pendingSkins,
-                              int urgentRestorations, long lostCosmetic,
-                              long lostRestorations, boolean entityCircuitOpen) {
-        this(tabEnabled, entityEnabled, pendingRefreshes, appliedEntries, trackedSpawns, pendingSkins,
-                urgentRestorations, lostCosmetic, lostRestorations, entityCircuitOpen, 0, 0, 0, 0);
-    }
-
-    public DisguiseDiagnostics(boolean tabEnabled, boolean entityEnabled,
-                              int pendingRefreshes, int appliedEntries,
-                              int trackedSpawns, int pendingSkins,
-                              int urgentRestorations, long lostCosmetic,
-                              long lostRestorations, boolean entityCircuitOpen,
-                              int queuedRetries, long exhaustedRetries, long rejectedRetries) {
-        this(tabEnabled, entityEnabled, pendingRefreshes, appliedEntries, trackedSpawns, pendingSkins,
-                urgentRestorations, lostCosmetic, lostRestorations, entityCircuitOpen,
-                queuedRetries, exhaustedRetries, rejectedRetries, 0);
-    }
-
-    public DisguiseDiagnostics(boolean tabEnabled, boolean entityEnabled,
-                              int pendingRefreshes, int appliedEntries,
-                              int trackedSpawns, int pendingSkins,
-                              int urgentRestorations, long lostCosmetic,
-                              long lostRestorations, boolean entityCircuitOpen,
-                              int queuedRetries, long exhaustedRetries, long rejectedRetries,
-                              int coolingDownSkins) {
-        this(tabEnabled, entityEnabled, pendingRefreshes, appliedEntries,
-                trackedSpawns, pendingSkins, urgentRestorations, lostCosmetic,
-                lostRestorations, entityCircuitOpen, queuedRetries, exhaustedRetries,
-                rejectedRetries, coolingDownSkins, 0, 0, 0, 0);
-    }
-
-    public DisguiseDiagnostics(boolean tabEnabled, boolean entityEnabled,
-                              int pendingRefreshes, int appliedEntries,
-                              int trackedSpawns, int pendingSkins,
-                              int urgentRestorations, long lostCosmetic,
-                              long lostRestorations, boolean entityCircuitOpen,
-                              int queuedRetries, long exhaustedRetries, long rejectedRetries,
-                              int coolingDownSkins, long flushes, long processedPairs,
-                              long averageMicros, long peakMicros) {
-        this(tabEnabled, entityEnabled, pendingRefreshes, appliedEntries, trackedSpawns, pendingSkins,
-                urgentRestorations, lostCosmetic, lostRestorations, entityCircuitOpen,
-                queuedRetries, exhaustedRetries, rejectedRetries, coolingDownSkins,
-                flushes, processedPairs, averageMicros, peakMicros, 0, 0);
-    }
-
-    public DisguiseDiagnostics(boolean tabEnabled, boolean entityEnabled,
-                              int pendingRefreshes, int appliedEntries,
                               int trackedSpawns, int pendingSkins,
                               int urgentRestorations, long lostCosmetic,
                               long lostRestorations, boolean entityCircuitOpen,
