@@ -1,8 +1,8 @@
 # Disguise
 
-Disguise is a Spigot 1.8.8 plugin I'm working on for changing how players appear to other players. It's written in Java 8 and uses ProtocolLib for the player-info packets.
+Disguise is a player disguise plugin for Spigot 1.8.8. It uses ProtocolLib to change the names and skins that other players see.
 
-It supports server-wide and per-player-view disguises, including custom names and skins pulled from Mojang. The packet refresh side of things is still experimental, so this isn't something I'd put straight onto a live PvP server yet.
+It supports global disguises and viewer-specific disguises, with skins loaded from Mojang.
 
 ## Requirements
 
@@ -12,24 +12,15 @@ It supports server-wide and per-player-view disguises, including custom names an
 
 ## Build
 
-```bash
-mvn clean verify
-```
+Run `mvn clean verify` to build the plugin. The JAR will be in `target/`.
 
-The compiled JAR is in `target/`. Put it in your test server's `plugins` directory with ProtocolLib.
+Put the JAR in your server's `plugins` folder alongside ProtocolLib.
 
 ## Commands
 
-Use `/disguise` for the available commands. A few useful ones:
+Use `/disguise` to see the available commands for setting, checking and removing disguises.
 
-- `/disguise set <player> <name>` — set a disguise name
-- `/disguise clear <player>` — remove a global disguise
-- `/disguise status <player>` — check a player's global disguise
-- `/disguise skin <player> <source>` — copy a skin from an online player or UUID
-- `/disguise view <viewer> <player> <name>` — set an alias for one viewer
-- `/disguise reset` — clear all disguises
-
-Commands require `disguise.admin` (OP by default). There are also commands for checking viewer overrides and debugging packet refreshes.
+The `disguise.admin` permission is required (OP by default).
 
 ## Config
 
@@ -38,10 +29,8 @@ experimental-tab-refresh: false
 experimental-entity-refresh: false
 ```
 
-Both options are off by default. Entity refresh depends on tab refresh.
+Both settings are off by default. Entity refresh requires tab refresh.
 
 ## Notes
 
-The disguise data and packet rewriting are implemented, but I'm still testing tab updates, in-world appearance changes and restoring original skins/names. Scoreboard teams, vanish plugins and PvP interactions need checking on real 1.8.9 clients.
-
-If you're trying it out, use a separate test server and leave the experimental refresh settings off until you've checked how they behave with your other plugins.
+The packet refresh features are still experimental. Test them on a separate server before using them with other plugins, especially scoreboards or vanish plugins.
