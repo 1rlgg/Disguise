@@ -254,7 +254,7 @@ public final class DisguiseCommand implements CommandExecutor {
     private boolean clearAlias(CommandSender sender, String[] args) {
         Player target = find(sender, args[1]);
         if (target != null) {
-            if (skins != null) skins.cancel(null, target.getUniqueId());
+            cancelSkinRequest(null, target.getUniqueId());
             sender.sendMessage(disguises.removeDisguise(target.getUniqueId())
                     ? ChatColor.GREEN + "Global alias removed." : ChatColor.YELLOW + "No global alias.");
         }
