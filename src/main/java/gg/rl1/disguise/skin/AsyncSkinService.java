@@ -51,9 +51,13 @@ public final class AsyncSkinService implements AutoCloseable {
         CompletableFuture<SkinProperty> shared;
         boolean submit = false;
         synchronized (this) {
-            if (closed) return failed(new IllegalStateException("Skin service is closed"));
+            if (closed) {
+                return failed(new IllegalStateException("Skin service is closed"));
+            }
             Optional<SkinProperty> cached = cache.get(id);
-            if (cached.isPresent()) return CompletableFuture.completedFuture(cached.get());
+            if (cached.isPresent()) {
+                return CompletableFuture.completedFuture(cached.get());
+            }
             shared = inFlight.get(id);
             if (shared == null) {
                 if (failures.blocked(id)) {
