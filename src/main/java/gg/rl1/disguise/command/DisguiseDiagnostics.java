@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 public final class DisguiseDiagnostics {
+    // Snapshot of runtime counters shown by /disguise stats.
     private final boolean tabEnabled;
     private final boolean entityEnabled;
     private final int pendingRefreshes;
@@ -89,21 +90,13 @@ public final class DisguiseDiagnostics {
                               int coolingDownSkins, long flushes, long processedPairs,
                               long averageMicros, long peakMicros,
                               int deferredCount, long deferredOverflows) {
-        if (deferredCount < 0 || deferredOverflows < 0)
-            throw new IllegalArgumentException("Deferred refresh counters cannot be negative");
-        if (flushes < 0 || processedPairs < 0 || averageMicros < 0 || peakMicros < 0)
-            throw new IllegalArgumentException("Refresh timing metrics cannot be negative");
-        if (coolingDownSkins < 0) throw new IllegalArgumentException("Cooldown count cannot be negative");
-        if (queuedRetries < 0 || exhaustedRetries < 0 || rejectedRetries < 0) {
-            throw new IllegalArgumentException("Retry counters cannot be negative");
-        }
-        if (urgentRestorations < 0 || lostCosmetic < 0 || lostRestorations < 0) {
-            throw new IllegalArgumentException("Counters cannot be negative");
-        }
+        requireNonNegative(deferredCount, deferredOverflows);
+        requireNonNegative(flushes, processedPairs, averageMicros, peakMicros);
+        requireNonNegative(coolingDownSkins);
+        requireNonNegative(queuedRetries, exhaustedRetries, rejectedRetries);
+        requireNonNegative(urgentRestorations, lostCosmetic, lostRestorations);
         if (entityEnabled && !tabEnabled) throw new IllegalArgumentException("Entity refresh requires tab refresh");
-        if (pendingRefreshes < 0 || appliedEntries < 0 || trackedSpawns < 0 || pendingSkins < 0) {
-            throw new IllegalArgumentException("Counts cannot be negative");
-        }
+        requireNonNegative(pendingRefreshes, appliedEntries, trackedSpawns, pendingSkins);
         this.tabEnabled = tabEnabled;
         this.entityEnabled = entityEnabled;
         this.pendingRefreshes = pendingRefreshes;
@@ -124,6 +117,14 @@ public final class DisguiseDiagnostics {
         this.peakMicros = peakMicros;
         this.deferredCount = deferredCount;
         this.deferredOverflows = deferredOverflows;
+    }
+
+    private static void requireNonNegative(long... values) {
+        for (long value : values) {
+            if (value < 0) {
+                throw new IllegalArgumentException("Diagnostic counters cannot be negative");
+            }
+        }
     }
 
     public List<String> lines() {
