@@ -16,10 +16,14 @@ public final class RestorationReconciler {
     private int offset;
     private final int limit;
 
-    public RestorationReconciler() { this(256); }
+    public RestorationReconciler() {
+        this(256);
+    }
 
     public RestorationReconciler(int limit) {
-        if (limit < 1) throw new IllegalArgumentException("limit must be positive");
+        if (limit < 1) {
+            throw new IllegalArgumentException("limit must be positive");
+        }
         this.limit = limit;
     }
 
@@ -51,7 +55,9 @@ public final class RestorationReconciler {
         return restore;
     }
 
-    public void reset() { offset = 0; }
+    public void reset() {
+        offset = 0;
+    }
 
     public List<RefreshQueue.Pair> select(Collection<RefreshQueue.Pair> applied) {
         Objects.requireNonNull(applied, "applied");
