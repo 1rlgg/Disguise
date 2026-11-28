@@ -26,13 +26,19 @@ public final class RefreshTargetPlanner {
         Objects.requireNonNull(onlinePlayers, "onlinePlayers");
         Set<RefreshQueue.Pair> targets = new LinkedHashSet<RefreshQueue.Pair>();
         for (UUID other : onlinePlayers) {
-            if (other == null || other.equals(changedPlayer)) continue;
+            if (other == null || other.equals(changedPlayer)) {
+                continue;
+            }
             RefreshQueue.Pair asViewer = new RefreshQueue.Pair(changedPlayer, other);
             RefreshQueue.Pair asSubject = new RefreshQueue.Pair(other, changedPlayer);
             if (disguises.getDisguiseFor(changedPlayer, other).isPresent()
-                    || previouslyApplied.test(asViewer)) targets.add(asViewer);
+                    || previouslyApplied.test(asViewer)) {
+                targets.add(asViewer);
+            }
             if (disguises.getDisguiseFor(other, changedPlayer).isPresent()
-                    || previouslyApplied.test(asSubject)) targets.add(asSubject);
+                    || previouslyApplied.test(asSubject)) {
+                targets.add(asSubject);
+            }
         }
         return targets;
     }
