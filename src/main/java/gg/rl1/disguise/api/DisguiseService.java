@@ -21,13 +21,6 @@ public interface DisguiseService {
         return Optional.empty();
     }
 
-    default Optional<Disguise> desiredIdentity(UUID viewerId, UUID subjectId, boolean visible) {
-        Objects.requireNonNull(viewerId, "viewerId");
-        Objects.requireNonNull(subjectId, "subjectId");
-        return !visible || viewerId.equals(subjectId)
-                ? Optional.empty() : getDisguiseFor(viewerId, subjectId);
-    }
-
     // Implementations that track disguises can override these for efficient lookups.
     default Set<UUID> subjectIds() {
         return Collections.emptySet();
