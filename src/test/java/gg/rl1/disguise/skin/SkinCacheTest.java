@@ -45,6 +45,17 @@ public class SkinCacheTest {
         assertEquals(0, cache.size());
     }
 
+    @Test public void sizeDoesNotCountExpiredEntries() {
+        AtomicLong now = new AtomicLong(0);
+        SkinCache cache = new SkinCache(2, 10, now::get);
+        cache.put(UUID.randomUUID(), sample());
+        cache.put(UUID.randomUUID(), sample());
+
+        now.set(10);
+
+        assertEquals(0, cache.size());
+    }
+
     @Test public void expiredRecentlyUsedEntryDoesNotDisplaceLiveEntry() {
         AtomicLong now = new AtomicLong(0);
         SkinCache cache = new SkinCache(2, 10, now::get);
