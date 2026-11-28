@@ -198,29 +198,91 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         }
     }
 
-    public void flush(int maxPerTick) {
-        assertPrimaryThread();
-        if (state != null && applied.size() > 0) {
-            if (++ticksSinceReconcile >= 20) {
-                ticksSinceReconcile = 0;
-                for (RefreshQueue.Pair pair : reconciler.scan(applied.scanSnapshot(),
-                    candidate -> {
-                        if (retries.suppressed(candidate) || state.getDisguiseFor(candidate.getViewer(), candidate.getSubject()).isPresent()) return false;
-                        Player viewer = Bukkit.getPlayer(candidate.getViewer());
-                        Player subject = Bukkit.getPlayer(candidate.getSubject());
-                        if (viewer == null || subject == null) return false;
-                        return RefreshPolicy.canRestore(true,
-                                false,
-                                viewer.isOnline(), subject.isOnline(), viewer.canSee(subject),
-                                viewer.equals(subject));
-                    },
-                    128)) {
-                    enqueueRestoration(pair.getViewer(), pair.getSubject());
+    private void reconcileRestorations() {
+        if (state == null || applied.size() == 0) {
+            ticksSinceReconcile = 0;
+            return;
+        }
+        if (++ticksSinceReconcile < 20) {
+            return;
+        }
+        ticksSinceReconcile = 0;
+        for (RefreshQueue.Pair pair : reconciler.scan(applied.scanSnapshot(), candidate -> {
+            if (retries.suppressed(candidate)
+                    || state.getDisguiseFor(candidate.getViewer(), candidate.getSubject()).isPresent()) {
+                return false;
+            }
+            Player viewer = Bukkit.getPlayer(candidate.getViewer());
+            Player subject = Bukkit.getPlayer(candidate.getSubject());
+            return viewer != null && subject != null
+                    && RefreshPolicy.canRestore(true, false, viewer.isOnline(), subject.isOnline(),
+                            viewer.canSee(subject), viewer.equals(subject));
+        }, 128)) {
+            enqueueRestoration(pair.getViewer(), pair.getSubject());
+        }
+    }
+
+    private void processRefresh(RefreshQueue.Pair pair) {
+        boolean manualRestore = manualRestores.remove(pair);
+        if (!RefreshPolicy.mayAttempt(retries.suppressed(pair))) {
+            return;
+        }
+
+        Player viewer = Bukkit.getPlayer(pair.getViewer());
+        Player subject = Bukkit.getPlayer(pair.getSubject());
+        if (viewer == null || subject == null || !viewer.isOnline() || !subject.isOnline()
+                || viewer.equals(subject) || !viewer.canSee(subject)) {
+            retries.succeeded(pair);
+            return;
+        }
+
+        boolean currentDisguise = state != null
+                && state.getDisguiseFor(pair.getViewer(), pair.getSubject()).isPresent();
+        if (state != null && !RefreshPolicy.shouldSend(currentDisguise, applied.contains(pair))) {
+            retries.succeeded(pair);
+            return;
+        }
+
+        try {
+            deliver(viewer, subject, !manualRestore);
+            retries.succeeded(pair);
+            if (state != null) {
+                if (currentDisguise) {
+                    applied.applied(pair);
+                } else {
+                    applied.restored(pair);
                 }
             }
-        } else {
-            ticksSinceReconcile = 0;
+        } catch (InvocationTargetException | RuntimeException ex) {
+            if (RefreshPolicy.keepForRestore(currentDisguise, applied.contains(pair))) {
+                applied.applied(pair);
+            }
+            boolean retry = retries.shouldRetry(pair);
+            if (retry) {
+                boolean restore = state != null && !currentDisguise;
+                if (restore) {
+                    boolean admitted = enqueueRestoration(pair.getViewer(), pair.getSubject());
+                    if (admitted && manualRestore) {
+                        manualRestores.add(pair);
+                    }
+                    if (!admitted) {
+                        retries.succeeded(pair);
+                        retry = false;
+                    }
+                } else if (!pending.offer(pair) && !deferred.offer(pair)) {
+                    retries.succeeded(pair);
+                    retry = false;
+                }
+            }
+            logger.log(Level.WARNING, (retry ? "Retrying" : "Giving up on")
+                    + " failed refresh for viewer " + viewer.getUniqueId()
+                    + " subject " + subject.getUniqueId(), ex);
         }
+    }
+
+    public void flush(int maxPerTick) {
+        assertPrimaryThread();
+        reconcileRestorations();
 
         if (pending.size() == 0 && deferred.size() == 0) {
             capacityWarning = false;
@@ -230,67 +292,20 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         int batchSize = RefreshPolicy.batchSize(maxPerTick,
                 entityRefresh != null && !entityGate.isOpen());
         long started = System.nanoTime();
-        if (pending.size() == 0) deferred.drainTo(pending, batchSize);
+        if (pending.size() == 0) {
+            deferred.drainTo(pending, batchSize);
+        }
+
         List<RefreshQueue.Pair> work = pending.poll(batchSize);
         for (RefreshQueue.Pair pair : work) {
-            boolean manualRestore = manualRestores.remove(pair);
-
-            if (!RefreshPolicy.mayAttempt(retries.suppressed(pair))) continue;
-            Player viewer = Bukkit.getPlayer(pair.getViewer());
-            Player subject = Bukkit.getPlayer(pair.getSubject());
-            if (viewer == null || subject == null || !viewer.isOnline() || !subject.isOnline()
-                    || viewer.equals(subject) || !viewer.canSee(subject)) {
-                retries.succeeded(pair);
-                continue;
-            }
-
-            boolean currentDisguise = state != null
-                    && state.getDisguiseFor(pair.getViewer(), pair.getSubject()).isPresent();
-            if (state != null && !RefreshPolicy.shouldSend(
-                    currentDisguise, applied.contains(pair))) {
-                retries.succeeded(pair);
-                continue;
-            }
-            try {
-                deliver(viewer, subject, !manualRestore);
-                retries.succeeded(pair);
-                if (state != null) {
-                    if (currentDisguise) applied.applied(pair);
-                    else applied.restored(pair);
-                }
-            } catch (InvocationTargetException | RuntimeException ex) {
-
-                if (RefreshPolicy.keepForRestore(currentDisguise,
-                        applied.contains(pair))) {
-                    applied.applied(pair);
-                }
-                boolean retry = retries.shouldRetry(pair);
-                if (retry) {
-
-                    boolean restore = state != null && !currentDisguise;
-                    if (restore) {
-                        boolean admitted = enqueueRestoration(pair.getViewer(), pair.getSubject());
-                        if (admitted && manualRestore) manualRestores.add(pair);
-                        if (!admitted) {
-                            retries.succeeded(pair);
-                            retry = false;
-                        }
-                    }
-                    else if (!pending.offer(pair)
-                            && !deferred.offer(pair)) {
-                        retries.succeeded(pair);
-                        retry = false;
-                    }
-                }
-                logger.log(Level.WARNING, (retry ? "Retrying" : "Giving up on")
-                        + " failed refresh for viewer " + viewer.getUniqueId()
-                        + " subject " + subject.getUniqueId(), ex);
-            }
+            processRefresh(pair);
         }
 
         deferred.drainTo(pending, 32);
         workMeter.record(work.size(), Math.max(0L, System.nanoTime() - started));
-        if (pending.size() == 0 && deferred.size() == 0) capacityWarning = false;
+        if (pending.size() == 0 && deferred.size() == 0) {
+            capacityWarning = false;
+        }
     }
 
     public void restoreApplied() {
