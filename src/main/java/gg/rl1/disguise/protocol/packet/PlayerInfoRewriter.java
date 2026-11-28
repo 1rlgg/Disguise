@@ -47,7 +47,7 @@ public final class PlayerInfoRewriter {
             WrappedGameProfile originalProfile = info.getProfile();
             if (originalProfile == null) continue;
             UUID subjectId = originalProfile.getUUID();
-            if (subjectId == null || !mayRewrite(viewerId, subjectId)) continue;
+            if (subjectId == null || viewerId.equals(subjectId)) continue;
             Disguise disguise = snapshot == null
                     ? disguises.getDisguiseFor(viewerId, subjectId).orElse(null) : snapshot.get(subjectId);
             if (disguise == null) continue;
@@ -92,9 +92,4 @@ public final class PlayerInfoRewriter {
         return counts;
     }
 
-    public static boolean mayRewrite(UUID viewer, UUID subject) {
-        Objects.requireNonNull(viewer, "viewer");
-        Objects.requireNonNull(subject, "subject");
-        return !viewer.equals(subject);
-    }
 }
