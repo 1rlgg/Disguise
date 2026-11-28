@@ -61,7 +61,9 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         saveDefaultConfig();
         registry = new InMemoryDisguiseService();
         onlineViewers.clear();
-        for (Player player : Bukkit.getOnlinePlayers()) onlineViewers.add(player.getUniqueId());
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            onlineViewers.add(player.getUniqueId());
+        }
         packets = ProtocolLibrary.getProtocolManager();
         boolean experimentalRefresh = getConfig().getBoolean("experimental-tab-refresh", false);
         boolean entityRefresh = getConfig().getBoolean("experimental-entity-refresh", false);
@@ -95,7 +97,9 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
                         && tabRenderer.requestOriginalRestoration(viewer, subject)));
         packets.addPacketListener(new PlayerInfoPacketListener(this, new PlayerInfoRewriter(registry)));
         Bukkit.getPluginManager().registerEvents(this, this);
-        if (tabRenderer != null) Bukkit.getScheduler().runTaskTimer(this, () -> tabRenderer.flush(32), 1L, 1L);
+        if (tabRenderer != null) {
+            Bukkit.getScheduler().runTaskTimer(this, () -> tabRenderer.flush(32), 1L, 1L);
+        }
         getLogger().info("Tab refresh: " + experimentalRefresh + "; EXPERIMENTAL entity refresh: " + entityRefresh);
     }
 
@@ -136,7 +140,9 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
     private void scheduleResync(UUID playerId) {
         if (tabRenderer == null) return;
         BukkitTask previous = resyncTasks.remove(playerId);
-        if (previous != null) previous.cancel();
+        if (previous != null) {
+            previous.cancel();
+        }
         BukkitTask task = Bukkit.getScheduler().runTaskLater(this, () -> {
             resyncTasks.remove(playerId);
             if (tabRenderer == null || refreshPlanner == null || !isEnabled()) return;
@@ -181,7 +187,9 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         UUID id = event.getPlayer().getUniqueId();
         onlineViewers.remove(id);
         BukkitTask pendingResync = resyncTasks.remove(id);
-        if (pendingResync != null) pendingResync.cancel();
+        if (pendingResync != null) {
+            pendingResync.cancel();
+        }
         if (skinCommands != null) skinCommands.forgetPlayer(id);
         if (disguises != null && isEnabled()) disguises.clearPlayer(id);
         else if (registry != null) registry.clearPlayer(id);
