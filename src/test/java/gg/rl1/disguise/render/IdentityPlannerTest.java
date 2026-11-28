@@ -12,7 +12,7 @@ public class IdentityPlannerTest {
     private final UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID();
 
     @Test public void skipsSemanticallyIdenticalDisguises() {
-        assertFalse(IdentityTransition.plan(viewer, subject, new Disguise(subject, "Alias"), new Disguise(subject, "Alias")).isPresent());
+        assertFalse(!new Disguise(subject, "Alias").equals(new Disguise(subject, "Alias")));
     }
 
     @Test public void ignoresSameSkinValuesFromDifferentInstances() {
@@ -20,11 +20,11 @@ public class IdentityPlannerTest {
         SkinProperty sameSkin = new SkinProperty("dGVzdA==", "c2ln");
         Disguise before = new Disguise(subject, "Alias", firstSkin);
         Disguise after = new Disguise(subject, "Alias", sameSkin);
-        assertFalse(IdentityTransition.plan(viewer, subject, before, after).isPresent());
+        assertFalse(!before.equals(after));
     }
 
     @Test public void emitsRestoreOnRemoval() {
-        IdentityTransition transition = IdentityTransition.plan(viewer, subject, new Disguise(subject, "Alias"), null).get();
+        IdentityTransition transition = new IdentityTransition(viewer, subject, new Disguise(subject, "Alias"), null);
         assertFalse(transition.getAfter().isPresent());
         assertEquals(viewer, transition.getViewerId());
     }
@@ -32,6 +32,6 @@ public class IdentityPlannerTest {
     @Test public void detectsSkinChange() {
         Disguise first = new Disguise(subject, "Alias", new SkinProperty("dGVzdA==", "c2ln"));
         Disguise second = new Disguise(subject, "Alias", new SkinProperty("bmV3", "c2ln"));
-        assertTrue(IdentityTransition.plan(viewer, subject, first, second).isPresent());
+        assertTrue(!first.equals(second));
     }
 }

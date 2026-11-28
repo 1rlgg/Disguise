@@ -62,9 +62,8 @@ public final class ObservableDisguiseService implements DisguiseService {
     }
 
     private void notifyChange(UUID viewer, UUID subject, Disguise before, Disguise after) {
-        Optional<IdentityTransition> transition = IdentityTransition.plan(viewer, subject, before, after);
-        if (transition.isPresent()) {
-            renderer.accept(transition.get());
+        if (!Objects.equals(before, after)) {
+            renderer.accept(new IdentityTransition(viewer, subject, before, after));
             refreshAliasNeighbours(viewer, subject, before, after);
         }
     }
