@@ -106,23 +106,21 @@ public final class InMemoryDisguiseService implements DisguiseService {
         if (cached != null) {
             return cached;
         }
-        Set<String> seen = new HashSet<String>();
-        Set<String> collisions = new HashSet<String>();
+        Map<String, Integer> names = new HashMap<String, Integer>();
         for (Disguise disguise : effective.values()) {
-            String alias = disguise.getName().toLowerCase(Locale.ROOT);
-            if (!seen.add(alias)) {
-                collisions.add(alias);
-            }
+            String name = disguise.getName().toLowerCase(Locale.ROOT);
+            Integer count = names.get(name);
+            names.put(name, count == null ? 1 : count + 1);
         }
 
-        if (collisions.isEmpty()) {
+        if (names.size() == effective.size()) {
             packetSnapshots.put(viewerId, effective);
             return effective;
         }
 
         Map<UUID, Disguise> filtered = new HashMap<UUID, Disguise>(effective);
         filtered.values().removeIf(disguise ->
-                collisions.contains(disguise.getName().toLowerCase(Locale.ROOT)));
+                names.get(disguise.getName().toLowerCase(Locale.ROOT)) > 1);
         Map<UUID, Disguise> safe = Collections.unmodifiableMap(filtered);
         packetSnapshots.put(viewerId, safe);
         return safe;

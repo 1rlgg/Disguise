@@ -1,13 +1,13 @@
 # Disguise
 
-Player name and skin disguises for Spigot 1.8.8. Uses ProtocolLib to change what other players see, either globally or for individual viewers.
+A Spigot 1.8.8 plugin for changing the names and skins other players see. Supports global disguises and viewer-specific overrides.
 
 ## Requirements
 
 - Java 8
 - Spigot 1.8.8
 - ProtocolLib 4.8.0
-- Maven to build
+- Maven (to build)
 
 ## Build
 
@@ -15,20 +15,18 @@ Player name and skin disguises for Spigot 1.8.8. Uses ProtocolLib to change what
 mvn clean verify
 ```
 
-Put the JAR from `target/` in your server's `plugins/` directory, alongside ProtocolLib.
+Copy the JAR from `target/` into the server's `plugins/` folder. ProtocolLib must also be installed.
 
 ## Usage
 
-The main command is `/disguise`. For example:
-
 ```text
-/disguise set Steve NewName
-/disguise clear Steve
-/disguise view Alex Steve NewName
-/disguise unview Alex Steve
-/disguise skin Steve Notch
+/disguise set <player> <name>
+/disguise clear <player>
+/disguise view <viewer> <player> <name>
+/disguise unview <viewer> <player>
+/disguise skin <player> <online-player-or-uuid>
 ```
 
-Run `/disguise` for the full command list. Commands require `disguise.admin` (OP by default).
+Run `/disguise` for the remaining commands. Permission: `disguise.admin` (OP by default).
 
-Settings are in `plugins/Disguise/config.yml`. Tab-list and entity refresh are optional and disabled by default.
+Options are in `plugins/Disguise/config.yml`. Tab and entity refresh are disabled by default.

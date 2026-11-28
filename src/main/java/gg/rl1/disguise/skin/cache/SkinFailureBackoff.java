@@ -36,8 +36,9 @@ public final class SkinFailureBackoff {
     }
 
     public synchronized void failed(UUID id) {
+        Objects.requireNonNull(id, "id");
         purgeExpired();
-        failures.put(Objects.requireNonNull(id, "id"), clock.getAsLong());
+        failures.put(id, clock.getAsLong());
         while (failures.size() > capacity) {
             Iterator<UUID> oldest = failures.keySet().iterator();
             oldest.next();

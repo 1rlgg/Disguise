@@ -30,12 +30,10 @@ public final class PlayerInfoPacketListener extends PacketAdapter {
         try {
             PacketContainer packet = event.getPacket();
             EnumWrappers.PlayerInfoAction action = packet.getPlayerInfoAction().read(0);
-            boolean add = action == EnumWrappers.PlayerInfoAction.ADD_PLAYER;
-            boolean display = action == EnumWrappers.PlayerInfoAction.UPDATE_DISPLAY_NAME;
-            if (!add && !display) return;
+            if (action != EnumWrappers.PlayerInfoAction.ADD_PLAYER
+                    && action != EnumWrappers.PlayerInfoAction.UPDATE_DISPLAY_NAME) return;
             List<PlayerInfoData> existing = packet.getPlayerInfoDataLists().read(0);
-            if (!PlayerInfoRewriter.mayRewrite(event.isCancelled(), add, display,
-                    existing != null && !existing.isEmpty())) return;
+            if (existing == null || existing.isEmpty()) return;
             List<PlayerInfoData> updated = rewriter.rewrite(event.getPlayer().getUniqueId(), existing);
 
             if (updated != existing) {

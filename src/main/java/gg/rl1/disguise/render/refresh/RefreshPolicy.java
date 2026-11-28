@@ -4,11 +4,8 @@ public final class RefreshPolicy {
     private RefreshPolicy() {
     }
 
-public static boolean shouldSend(boolean currentlyDisguised, boolean previouslyApplied) {
-        return currentlyDisguised || previouslyApplied;
-    }
 
-public static int batchSize(int configuredLimit, boolean worldRefreshEnabled) {
+    public static int batchSize(int configuredLimit, boolean worldRefreshEnabled) {
         if (configuredLimit < 1) {
             throw new IllegalArgumentException("Refresh limit must be positive");
         }
@@ -19,10 +16,4 @@ public static int batchSize(int configuredLimit, boolean worldRefreshEnabled) {
         return appliedByPlugin && !currentDisguise && !self;
     }
 
-    public static boolean canRestore(boolean applied, boolean disguised,
-                                     boolean viewerOnline, boolean subjectOnline,
-                                     boolean visible, boolean self) {
-        return applied && !disguised && viewerOnline && subjectOnline
-                && visible && !self;
-    }
 }
