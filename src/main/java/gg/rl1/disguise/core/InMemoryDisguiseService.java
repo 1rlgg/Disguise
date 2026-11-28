@@ -213,10 +213,11 @@ public final class InMemoryDisguiseService implements DisguiseService {
                 iterator.remove();
             }
         }
-        invalidateViewerSnapshot(playerId);
         if (changed) {
             cachedSubjectIds = null;
             invalidateAllSnapshots();
+        } else {
+            invalidateViewerSnapshot(playerId);
         }
     }
 }

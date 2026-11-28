@@ -35,6 +35,16 @@ public class InMemoryDisguiseServiceTest {
         new Disguise(subject, "Invalid Name");
     }
 
+    @Test public void removingUnknownPlayerLeavesOtherViewersDisguised() {
+        InMemoryDisguiseService service = new InMemoryDisguiseService();
+        UUID other = UUID.randomUUID();
+        service.setDisguise(new Disguise(subject, "GlobalName"));
+        service.setDisguiseFor(viewer, new Disguise(subject, "ViewerName"));
+        service.clearPlayer(other);
+        assertEquals("ViewerName", service.getDisguiseFor(viewer, subject).get().getName());
+        assertEquals("GlobalName", service.getDisguiseFor(other, subject).get().getName());
+    }
+
     @Test public void clearingRegistryRemovesOverrides() {
         InMemoryDisguiseService service = new InMemoryDisguiseService();
         service.setDisguiseFor(viewer, new Disguise(subject, "SomeName"));
