@@ -98,51 +98,16 @@ public final class DisguiseCommand implements CommandExecutor {
             return inspect(sender, args);
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("skin")) {
-            if (skins == null) {
-                sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
-                return true;
-            }
-            Player target = find(sender, args[1]);
-            UUID source = skinSource(sender, args[2]);
-            if (target != null && source != null) {
-                skins.apply(sender, target, source);
-            }
-            return true;
+            return setSkin(sender, args);
         }
         if (args.length == 4 && args[0].equalsIgnoreCase("viewskin")) {
-            if (skins == null) {
-                sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
-                return true;
-            }
-            Player viewer = find(sender, args[1]);
-            Player target = find(sender, args[2]);
-            UUID source = skinSource(sender, args[3]);
-            if (viewer != null && target != null && source != null) {
-                skins.applyForViewer(sender, viewer, target, source);
-            }
-            return true;
+            return setViewerSkin(sender, args);
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("set")) {
-            Player target = find(sender, args[1]);
-            if (target != null) {
-                try {
-                    disguises.setDisguise(new Disguise(target.getUniqueId(), args[2]));
-                    if (skins != null) skins.cancel(null, target.getUniqueId());
-                    sender.sendMessage(ChatColor.GREEN + "Global alias updated. World appearance unchanged.");
-                } catch (IllegalArgumentException ex) {
-                    invalidAlias(sender);
-                }
-            }
-            return true;
+            return setAlias(sender, args);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("clear")) {
-            Player target = find(sender, args[1]);
-            if (target != null) {
-                if (skins != null) skins.cancel(null, target.getUniqueId());
-                sender.sendMessage(disguises.removeDisguise(target.getUniqueId())
-                        ? ChatColor.GREEN + "Global alias removed." : ChatColor.YELLOW + "No global alias.");
-            }
-            return true;
+            return clearAlias(sender, args);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("status")) {
             Player target = find(sender, args[1]);
@@ -236,6 +201,57 @@ public final class DisguiseCommand implements CommandExecutor {
                 + EntityRefreshPolicy.nameplateReason(sameWorld, visible, teamOwned, aliasTeamOwned,
                         aliasCollision, duplicateAlias, spectator, viewer.equals(subject)));
         sender.sendMessage(ChatColor.GRAY + "Inspection only; no packets or scoreboard teams changed.");
+        return true;
+    }
+
+    private boolean setSkin(CommandSender sender, String[] args) {
+        if (skins == null) {
+            sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
+            return true;
+        }
+        Player target = find(sender, args[1]);
+        UUID source = skinSource(sender, args[2]);
+        if (target != null && source != null) {
+            skins.apply(sender, target, source);
+        }
+        return true;
+    }
+
+    private boolean setViewerSkin(CommandSender sender, String[] args) {
+        if (skins == null) {
+            sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
+            return true;
+        }
+        Player viewer = find(sender, args[1]);
+        Player target = find(sender, args[2]);
+        UUID source = skinSource(sender, args[3]);
+        if (viewer != null && target != null && source != null) {
+            skins.applyForViewer(sender, viewer, target, source);
+        }
+        return true;
+    }
+
+    private boolean setAlias(CommandSender sender, String[] args) {
+        Player target = find(sender, args[1]);
+        if (target != null) {
+            try {
+                disguises.setDisguise(new Disguise(target.getUniqueId(), args[2]));
+                if (skins != null) skins.cancel(null, target.getUniqueId());
+                sender.sendMessage(ChatColor.GREEN + "Global alias updated. World appearance unchanged.");
+            } catch (IllegalArgumentException ex) {
+                invalidAlias(sender);
+            }
+        }
+        return true;
+    }
+
+    private boolean clearAlias(CommandSender sender, String[] args) {
+        Player target = find(sender, args[1]);
+        if (target != null) {
+            if (skins != null) skins.cancel(null, target.getUniqueId());
+            sender.sendMessage(disguises.removeDisguise(target.getUniqueId())
+                    ? ChatColor.GREEN + "Global alias removed." : ChatColor.YELLOW + "No global alias.");
+        }
         return true;
     }
 
