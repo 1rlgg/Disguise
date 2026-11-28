@@ -117,40 +117,45 @@ public final class DisguiseCommand implements CommandExecutor {
         }
         if (args.length >= 3 && (args[0].equalsIgnoreCase("view")
                 || args[0].equalsIgnoreCase("unview") || args[0].equalsIgnoreCase("viewstatus"))) {
-            String action = args[0].toLowerCase(Locale.ROOT);
-            if (action.equals("view") && args.length != 4) {
-                usage(sender, label);
-                return true;
-            }
-            if (!action.equals("view") && args.length != 3) {
-                usage(sender, label);
-                return true;
-            }
-            Player viewer = find(sender, args[1]);
-            Player target = find(sender, args[2]);
-            if (viewer == null || target == null) {
-                return true;
-            }
-            if (action.equals("view")) {
-                try {
-                    disguises.setDisguiseFor(viewer.getUniqueId(), new Disguise(target.getUniqueId(), args[3]));
-                    if (skins != null) skins.cancel(viewer.getUniqueId(), target.getUniqueId());
-                    sender.sendMessage(ChatColor.GREEN + "Viewer override updated. World appearance unchanged.");
-                } catch (IllegalArgumentException ex) {
-                    invalidAlias(sender);
-                }
-            } else if (action.equals("unview")) {
-                if (skins != null) skins.cancel(viewer.getUniqueId(), target.getUniqueId());
-                sender.sendMessage(disguises.removeDisguiseFor(viewer.getUniqueId(), target.getUniqueId())
-                        ? ChatColor.GREEN + "Viewer override removed." : ChatColor.YELLOW + "No viewer override.");
-            } else {
-                sender.sendMessage(ChatColor.YELLOW + "Effective alias for " + viewer.getName() + ": "
-                        + disguises.getDisguiseFor(viewer.getUniqueId(), target.getUniqueId())
-                          .map(Disguise::getName).orElse("(none)"));
-            }
-            return true;
+            return viewerAlias(sender, label, args);
         }
         usage(sender, label);
+        return true;
+    }
+
+    private boolean viewerAlias(CommandSender sender, String label, String[] args) {
+            || args[0].equalsIgnoreCase("unview") || args[0].equalsIgnoreCase("viewstatus"))) {
+        String action = args[0].toLowerCase(Locale.ROOT);
+        if (action.equals("view") && args.length != 4) {
+            usage(sender, label);
+            return true;
+        }
+        if (!action.equals("view") && args.length != 3) {
+            usage(sender, label);
+            return true;
+        }
+        Player viewer = find(sender, args[1]);
+        Player target = find(sender, args[2]);
+        if (viewer == null || target == null) {
+            return true;
+        }
+        if (action.equals("view")) {
+            try {
+                disguises.setDisguiseFor(viewer.getUniqueId(), new Disguise(target.getUniqueId(), args[3]));
+                if (skins != null) skins.cancel(viewer.getUniqueId(), target.getUniqueId());
+                sender.sendMessage(ChatColor.GREEN + "Viewer override updated. World appearance unchanged.");
+            } catch (IllegalArgumentException ex) {
+                invalidAlias(sender);
+            }
+        } else if (action.equals("unview")) {
+            if (skins != null) skins.cancel(viewer.getUniqueId(), target.getUniqueId());
+            sender.sendMessage(disguises.removeDisguiseFor(viewer.getUniqueId(), target.getUniqueId())
+                    ? ChatColor.GREEN + "Viewer override removed." : ChatColor.YELLOW + "No viewer override.");
+        } else {
+            sender.sendMessage(ChatColor.YELLOW + "Effective alias for " + viewer.getName() + ": "
+                    + disguises.getDisguiseFor(viewer.getUniqueId(), target.getUniqueId())
+                      .map(Disguise::getName).orElse("(none)"));
+        }
         return true;
     }
 
