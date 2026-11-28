@@ -4,7 +4,6 @@ import com.comphenix.protocol.wrappers.PlayerInfoData;
 import com.comphenix.protocol.wrappers.WrappedChatComponent;
 import com.comphenix.protocol.wrappers.WrappedGameProfile;
 import com.comphenix.protocol.wrappers.WrappedSignedProperty;
-import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
 import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
 import gg.rl1.disguise.api.SkinProperty;
@@ -54,16 +53,11 @@ public final class PlayerInfoRewriter {
             if (disguise == null) continue;
 
             if (!knownSubjects.isEmpty()) {
-                boolean collision;
-                if (original.size() > 4) {
-                    if (aliasCounts == null) aliasCounts = aliasCounts(viewerId, knownSubjects);
-                    Integer count = aliasCounts.get(disguise.getName().toLowerCase(Locale.ROOT));
-                    collision = count != null && count.intValue() > 1;
-                } else {
-                    collision = EntityRefreshPolicy.conflicts(disguises, viewerId, subjectId,
-                            disguise.getName(), knownSubjects);
+                if (aliasCounts == null) {
+                    aliasCounts = aliasCounts(viewerId, knownSubjects);
                 }
-                if (collision) continue;
+                Integer count = aliasCounts.get(disguise.getName().toLowerCase(Locale.ROOT));
+                if (count != null && count.intValue() > 1) continue;
             }
             if (result == null) result = new ArrayList<PlayerInfoData>(original);
             WrappedGameProfile profile = new WrappedGameProfile(subjectId, disguise.getName());

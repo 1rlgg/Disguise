@@ -53,4 +53,23 @@ public class RestorationReconcilerTest {
     public void rejectUnboundedInvalidScan() {
         new RestorationReconciler().scan(Collections.emptyList(), pair -> true, 0);
     }
+    @Test public void scansNonRandomAccessCollectionsWithoutCopyingThem() {
+        RestorationReconciler scanner = new RestorationReconciler();
+        List<RefreshQueue.Pair> source = Arrays.asList(pair(), pair(), pair());
+        java.util.Collection<RefreshQueue.Pair> entries = new java.util.AbstractCollection<RefreshQueue.Pair>() {
+            @Override public java.util.Iterator<RefreshQueue.Pair> iterator() {
+                return source.iterator();
+            }
+            @Override public int size() {
+                return source.size();
+            }
+            @Override public Object[] toArray() {
+                throw new AssertionError("scan should not copy the collection");
+            }
+        };
+        assertEquals(source.subList(0, 2), scanner.scan(entries, pair -> true, 2));
+        assertEquals(Arrays.asList(source.get(2), source.get(0)),
+                scanner.scan(entries, pair -> true, 2));
+    }
+
 }

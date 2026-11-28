@@ -5,6 +5,7 @@ import gg.rl1.disguise.render.RefreshQueue;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -39,19 +40,29 @@ public final class RestorationReconciler {
             return Collections.emptyList();
         }
 
-        List<RefreshQueue.Pair> entries = applied instanceof List && applied instanceof RandomAccess
-                ? (List<RefreshQueue.Pair>) applied
-                : new ArrayList<RefreshQueue.Pair>(applied);
+        int size = applied.size();
+        int count = Math.min(maxInspect, size);
+        int from = offset % size;
         List<RefreshQueue.Pair> restore = new ArrayList<RefreshQueue.Pair>();
-        int count = Math.min(maxInspect, entries.size());
-        int from = offset % entries.size();
-        for (int i = 0; i < count; i++) {
-            RefreshQueue.Pair pair = entries.get((from + i) % entries.size());
-            if (needsRestore.test(pair)) {
-                restore.add(pair);
-            }
+
+        // Avoid copying the entire collection when only a few entries are checked.
+        List<RefreshQueue.Pair> indexed = applied instanceof List && applied instanceof RandomAccess
+                ? (List<RefreshQueue.Pair>) applied : null;
+        Iterator<RefreshQueue.Pair> iterator = indexed == null ? applied.iterator() : null;
+        if (iterator != null) {
+            for (int i = 0; i < from; i++) iterator.next();
         }
-        offset = (from + count) % entries.size();
+        for (int i = 0; i < count; i++) {
+            RefreshQueue.Pair pair;
+            if (indexed != null) {
+                pair = indexed.get((from + i) % size);
+            } else {
+                if (!iterator.hasNext()) iterator = applied.iterator();
+                pair = iterator.next();
+            }
+            if (needsRestore.test(pair)) restore.add(pair);
+        }
+        offset = (from + count) % size;
         return restore;
     }
 
