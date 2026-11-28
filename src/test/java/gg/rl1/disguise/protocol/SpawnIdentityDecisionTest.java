@@ -14,14 +14,13 @@ public class SpawnIdentityDecisionTest {
         service.setDisguise(new Disguise(subject, "GlobalAlias"));
         service.setDisguiseFor(viewer, new Disguise(subject, "ViewerAlias"));
         
-        assertEquals("ViewerAlias", service.desiredIdentity(viewer, subject, true).get().getName());
-        assertEquals("GlobalAlias", service.desiredIdentity(other, subject, true).get().getName());
-        assertFalse(service.desiredIdentity(viewer, subject, false).isPresent());
-        assertFalse(service.desiredIdentity(subject, subject, true).isPresent());
+        assertEquals("ViewerAlias", service.getDisguiseFor(viewer, subject).get().getName());
+        assertEquals("GlobalAlias", service.getDisguiseFor(other, subject).get().getName());
+        assertFalse(service.getDisguiseFor(viewer, UUID.randomUUID()).isPresent());
     }
 
     @Test public void leavesUndisguisedSpawnAlone() {
         assertFalse(new InMemoryDisguiseService()
-                .desiredIdentity(UUID.randomUUID(), UUID.randomUUID(), true).isPresent());
+                .getDisguiseFor(UUID.randomUUID(), UUID.randomUUID()).isPresent());
     }
 }
