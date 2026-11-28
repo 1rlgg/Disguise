@@ -1,8 +1,6 @@
 # Disguise
 
-Disguise is a player disguise plugin for Spigot 1.8.8. It uses ProtocolLib to change the names and skins that other players see.
-
-It supports global disguises and viewer-specific disguises, with skins loaded from Mojang.
+A Spigot 1.8.8 plugin for changing how other players see a player's name and skin. It uses ProtocolLib to modify player-info packets and supports both global and viewer-specific disguises.
 
 ## Requirements
 
@@ -12,15 +10,23 @@ It supports global disguises and viewer-specific disguises, with skins loaded fr
 
 ## Build
 
-Run `mvn clean verify` to build the plugin. The JAR will be in `target/`.
+Run `mvn clean verify` and copy the JAR from `target/` into the server's `plugins` folder. ProtocolLib must also be installed.
 
-Put the JAR in your server's `plugins` folder alongside ProtocolLib.
+## Usage
 
-## Commands
+The `/disguise` command requires `disguise.admin` (OP by default). For example:
 
-Use `/disguise` to see the available commands for setting, checking and removing disguises.
+```text
+/disguise set <player> <name>
+/disguise clear <player>
+/disguise status <player>
+/disguise skin <player> <player-or-uuid>
+/disguise view <viewer> <player> <name>
+/disguise unview <viewer> <player>
+/disguise reset
+```
 
-The `disguise.admin` permission is required (OP by default).
+Run `/disguise` for other admin and debug commands.
 
 ## Config
 
@@ -29,8 +35,4 @@ experimental-tab-refresh: false
 experimental-entity-refresh: false
 ```
 
-Both settings are off by default. Entity refresh requires tab refresh.
-
-## Notes
-
-The packet refresh features are still experimental. Test them on a separate server before using them with other plugins, especially scoreboards or vanish plugins.
+Both refresh options are disabled by default; entity refresh requires tab refresh. The packet-based appearance updates are still being tested, especially alongside scoreboards and vanish plugins. Use a test server before enabling them.
