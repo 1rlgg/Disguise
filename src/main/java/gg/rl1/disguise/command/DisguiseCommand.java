@@ -75,49 +75,62 @@ public final class DisguiseCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.RED + "You do not have permission.");
             return true;
         }
-        if (args.length == 1 && args[0].equalsIgnoreCase("reset")) {
-            if (skins != null) skins.clearPending();
-            disguises.clear();
-            sender.sendMessage(ChatColor.YELLOW + "All aliases cleared; restoration queued for online viewers.");
+        if (args.length == 0) {
+            usage(sender, label);
             return true;
         }
-        if (args.length == 1 && args[0].equalsIgnoreCase("stats")) {
-            if (diagnostics == null) {
-                sender.sendMessage(ChatColor.RED + "Diagnostics unavailable.");
-            } else {
-                for (String line : diagnostics.get()) {
-                    sender.sendMessage(ChatColor.YELLOW + line);
+
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "reset":
+                if (args.length != 1) break;
+                if (skins != null) skins.clearPending();
+                disguises.clear();
+                sender.sendMessage(ChatColor.YELLOW + "All aliases cleared; restoration queued for online viewers.");
+                return true;
+            case "stats":
+                if (args.length != 1) break;
+                if (diagnostics == null) {
+                    sender.sendMessage(ChatColor.RED + "Diagnostics unavailable.");
+                } else {
+                    for (String line : diagnostics.get()) {
+                        sender.sendMessage(ChatColor.YELLOW + line);
+                    }
                 }
-            }
-            return true;
-        }
-        if (args.length == 3 && args[0].equalsIgnoreCase("restore")) {
-            return restore(sender, args);
-        }
-        if (args.length == 3 && args[0].equalsIgnoreCase("inspect")) {
-            return inspect(sender, args);
-        }
-        if (args.length == 3 && args[0].equalsIgnoreCase("skin")) {
-            return setSkin(sender, args);
-        }
-        if (args.length == 4 && args[0].equalsIgnoreCase("viewskin")) {
-            return setViewerSkin(sender, args);
-        }
-        if (args.length == 3 && args[0].equalsIgnoreCase("set")) {
-            return setAlias(sender, args);
-        }
-        if (args.length == 2 && args[0].equalsIgnoreCase("clear")) {
-            return clearAlias(sender, args);
-        }
-        if (args.length == 2 && args[0].equalsIgnoreCase("status")) {
-            Player target = find(sender, args[1]);
-            if (target != null) sender.sendMessage(ChatColor.YELLOW + "Global alias: "
-                    + disguises.getDisguise(target.getUniqueId()).map(Disguise::getName).orElse("(none)"));
-            return true;
-        }
-        if (args.length >= 3 && (args[0].equalsIgnoreCase("view")
-                || args[0].equalsIgnoreCase("unview") || args[0].equalsIgnoreCase("viewstatus"))) {
-            return viewerAlias(sender, label, args);
+                return true;
+            case "restore":
+                if (args.length == 3) return restore(sender, args);
+                break;
+            case "inspect":
+                if (args.length == 3) return inspect(sender, args);
+                break;
+            case "skin":
+                if (args.length == 3) return setSkin(sender, args);
+                break;
+            case "viewskin":
+                if (args.length == 4) return setViewerSkin(sender, args);
+                break;
+            case "set":
+                if (args.length == 3) return setAlias(sender, args);
+                break;
+            case "clear":
+                if (args.length == 2) return clearAlias(sender, args);
+                break;
+            case "status":
+                if (args.length != 2) break;
+                Player target = find(sender, args[1]);
+                if (target != null) {
+                    sender.sendMessage(ChatColor.YELLOW + "Global alias: "
+                            + disguises.getDisguise(target.getUniqueId())
+                            .map(Disguise::getName).orElse("(none)"));
+                }
+                return true;
+            case "view":
+            case "unview":
+            case "viewstatus":
+                if (args.length >= 3) return viewerAlias(sender, label, args);
+                break;
+            default:
+                break;
         }
         usage(sender, label);
         return true;
