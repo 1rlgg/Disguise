@@ -36,12 +36,11 @@ public final class ObservableDisguiseService implements DisguiseService {
 
     private void refreshAliasNeighbours(UUID viewer, UUID changedSubject,
                                         Disguise before, Disguise after) {
-        if (!(delegate instanceof DisguiseSubjectCatalog)) return;
         String oldName = before == null ? null : before.getName();
         String newName = after == null ? null : after.getName();
         if (oldName == null && newName == null) return;
         if (oldName != null && newName != null && oldName.equalsIgnoreCase(newName)) return;
-        for (UUID other : ((DisguiseSubjectCatalog) delegate).subjectIds()) {
+        for (UUID other : delegate.subjectIds()) {
             if (other.equals(changedSubject) || other.equals(viewer)) continue;
             Disguise active = delegate.getDisguiseFor(viewer, other).orElse(null);
             if (active == null) continue;
@@ -130,8 +129,8 @@ public final class ObservableDisguiseService implements DisguiseService {
         for (UUID viewer : online)
             beforeSubject.add(delegate.getDisguiseFor(viewer, id).orElse(null));
         Map<UUID, Disguise> beforeViewer = new LinkedHashMap<UUID, Disguise>();
-        if (online.contains(id) && delegate instanceof DisguiseSubjectCatalog) {
-            for (UUID subject : ((DisguiseSubjectCatalog) delegate).subjectIds()) {
+        if (online.contains(id)) {
+            for (UUID subject : delegate.subjectIds()) {
                 if (!subject.equals(id)) {
                     beforeViewer.put(subject, delegate.getDisguiseFor(id, subject).orElse(null));
                 }
@@ -152,18 +151,14 @@ public final class ObservableDisguiseService implements DisguiseService {
 
     @Override public void clear() {
         mutationGuard.run();
-        if (!(delegate instanceof DisguiseSubjectCatalog)) {
-            delegate.clear();
-            return;
-        }
-        if (!((DisguiseSubjectCatalog) delegate).hasAnySubjects()) {
+        if (!delegate.hasAnySubjects()) {
             delegate.clear();
             return;
         }
         Collection<UUID> recipients = new ArrayList<UUID>(viewers.get());
         Map<UUID, Map<UUID, Disguise>> before =
                 new LinkedHashMap<UUID, Map<UUID, Disguise>>();
-        for (UUID subject : ((DisguiseSubjectCatalog) delegate).subjectIds()) {
+        for (UUID subject : delegate.subjectIds()) {
             Map<UUID, Disguise> identities = new LinkedHashMap<UUID, Disguise>();
             for (UUID viewer : recipients) {
                 Disguise previous = delegate.getDisguiseFor(viewer, subject).orElse(null);
