@@ -3,7 +3,6 @@ package gg.rl1.disguise.skin.cache;
 import gg.rl1.disguise.api.SkinProperty;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -54,10 +53,10 @@ public final class SkinCache {
         if (entries.size() > maxEntries) {
             entries.entrySet().removeIf(entry -> now - entry.getValue().storedAt >= ttlNanos);
         }
-        if (entries.size() > maxEntries) {
-            Iterator<Map.Entry<UUID, Entry>> iterator = entries.entrySet().iterator();
-            iterator.next();
-            iterator.remove();
+        while (entries.size() > maxEntries) {
+            Iterator<UUID> oldest = entries.keySet().iterator();
+            oldest.next();
+            oldest.remove();
         }
     }
 
