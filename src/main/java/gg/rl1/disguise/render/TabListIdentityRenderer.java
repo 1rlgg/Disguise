@@ -7,7 +7,6 @@ import gg.rl1.disguise.protocol.PacketRewriteBreaker;
 import gg.rl1.disguise.protocol.packet.PlayerInfoTabRefresh;
 import gg.rl1.disguise.render.identity.IdentityTransition;
 import gg.rl1.disguise.render.refresh.DeferredRefreshBacklog;
-import gg.rl1.disguise.render.refresh.RefreshPolicy;
 import gg.rl1.disguise.render.refresh.RefreshRetryLedger;
 import gg.rl1.disguise.render.refresh.RefreshWorkMeter;
 import gg.rl1.disguise.render.restoration.AppliedTabEntries;
@@ -72,12 +71,23 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Refresh requires primary thread");
     }
 
+    static boolean manualRestorationAllowed(boolean applied, boolean disguised, boolean self) {
+        return applied && !disguised && !self;
+    }
+
+    static int batchSize(int limit, boolean entityRefreshEnabled) {
+        if (limit < 1) {
+            throw new IllegalArgumentException("Refresh limit must be positive");
+        }
+        return entityRefreshEnabled ? Math.min(limit, 8) : limit;
+    }
+
     public boolean requestOriginalRestoration(UUID viewer, UUID subject) {
         assertPrimaryThread();
         Objects.requireNonNull(viewer, "viewer");
         Objects.requireNonNull(subject, "subject");
         boolean current = state != null && state.getDisguiseFor(viewer, subject).isPresent();
-        if (!RefreshPolicy.manualRestorationAllowed(applied.contains(viewer, subject),
+        if (!manualRestorationAllowed(applied.contains(viewer, subject),
                 current, viewer.equals(subject))) return false;
         retries.newTransition(new RefreshQueue.Pair(viewer, subject));
         if (!enqueueRestoration(viewer, subject)) return false;
@@ -293,7 +303,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             return;
         }
 
-        int batchSize = RefreshPolicy.batchSize(maxPerTick,
+        int batchSize = batchSize(maxPerTick,
                 entityRefresh != null && !entityGate.isOpen());
         long started = System.nanoTime();
         if (pending.size() == 0) {
