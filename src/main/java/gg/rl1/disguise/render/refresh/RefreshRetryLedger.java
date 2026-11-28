@@ -65,10 +65,6 @@ public final class RefreshRetryLedger {
         return terminal.contains(Objects.requireNonNull(pair, "pair"));
     }
 
-    public void newTransition(RefreshQueue.Pair pair) {
-        succeeded(pair);
-    }
-
     public void forget(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
         failures.keySet().removeIf(pair -> playerId.equals(pair.getViewer())

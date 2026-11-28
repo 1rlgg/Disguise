@@ -21,7 +21,7 @@ public class RefreshRetryLedgerTest {
         assertEquals(1, ledger.exhaustedCount());
         assertTrue(ledger.suppressed(pair));
         assertFalse(ledger.shouldRetry(pair));
-        ledger.newTransition(pair);
+        ledger.succeeded(pair);
         assertFalse(ledger.suppressed(pair));
         assertTrue(ledger.shouldRetry(pair));
     }
@@ -76,7 +76,7 @@ public class RefreshRetryLedgerTest {
         for (int i = 0; i < 100; i++) assertFalse(ledger.shouldRetry(pair));
         assertEquals(1, ledger.exhaustedCount());
         assertEquals(0, ledger.size());
-        ledger.newTransition(pair);
+        ledger.succeeded(pair);
         assertFalse(ledger.shouldRetry(pair));
         assertEquals(2, ledger.exhaustedCount());
     }

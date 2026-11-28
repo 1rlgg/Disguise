@@ -89,7 +89,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         boolean current = state != null && state.getDisguiseFor(viewer, subject).isPresent();
         if (!manualRestorationAllowed(applied.contains(viewer, subject),
                 current, viewer.equals(subject))) return false;
-        retries.newTransition(new RefreshQueue.Pair(viewer, subject));
+        retries.succeeded(new RefreshQueue.Pair(viewer, subject));
         if (!enqueueRestoration(viewer, subject)) return false;
         manualRestores.add(new RefreshQueue.Pair(viewer, subject));
         return true;
@@ -141,7 +141,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
                 transition.getViewerId(), transition.getSubjectId());
         manualRestores.remove(changedPair);
 
-        retries.newTransition(changedPair);
+        retries.succeeded(changedPair);
 
         if (!transition.getAfter().isPresent()) {
             if (state != null && !applied.contains(changedPair)) {
