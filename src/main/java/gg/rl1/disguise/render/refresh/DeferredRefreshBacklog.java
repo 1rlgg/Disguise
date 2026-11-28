@@ -13,7 +13,9 @@ public final class DeferredRefreshBacklog {
     private long overflow;
 
     public DeferredRefreshBacklog(int capacity) {
-        if (capacity < 1) throw new IllegalArgumentException("capacity must be positive");
+        if (capacity < 1) {
+            throw new IllegalArgumentException("capacity must be positive");
+        }
         this.capacity = capacity;
     }
 
@@ -23,7 +25,9 @@ public final class DeferredRefreshBacklog {
 
     public boolean offer(RefreshQueue.Pair pair) {
         Objects.requireNonNull(pair, "pair");
-        if (pair.getViewer().equals(pair.getSubject()) || deferred.contains(pair)) return true;
+        if (pair.getViewer().equals(pair.getSubject()) || deferred.contains(pair)) {
+            return true;
+        }
         if (deferred.size() >= capacity) {
             overflow++;
             return false;
@@ -33,8 +37,12 @@ public final class DeferredRefreshBacklog {
 
     public int drainTo(RefreshQueue queue, int maxPerTick) {
         Objects.requireNonNull(queue, "queue");
-        if (maxPerTick < 1) throw new IllegalArgumentException("maxPerTick must be positive");
-        if (deferred.isEmpty()) return 0;
+        if (maxPerTick < 1) {
+            throw new IllegalArgumentException("maxPerTick must be positive");
+        }
+        if (deferred.isEmpty()) {
+            return 0;
+        }
         int moved = 0;
         int inspected = 0;
         Iterator<RefreshQueue.Pair> iter = deferred.iterator();
@@ -44,7 +52,9 @@ public final class DeferredRefreshBacklog {
                 iter.remove();
                 continue;
             }
-            if (!queue.hasFreeSlot() || !queue.offer(pair)) break;
+            if (!queue.hasFreeSlot() || !queue.offer(pair)) {
+                break;
+            }
             iter.remove();
             moved++;
         }
@@ -65,7 +75,16 @@ public final class DeferredRefreshBacklog {
                 || playerId.equals(pair.getSubject()));
     }
 
-    public int size() { return deferred.size(); }
-    public long overflowCount() { return overflow; }
-    public void clear() { deferred.clear(); overflow = 0; }
+    public int size() {
+        return deferred.size();
+    }
+
+    public long overflowCount() {
+        return overflow;
+    }
+
+    public void clear() {
+        deferred.clear();
+        overflow = 0;
+    }
 }
