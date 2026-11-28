@@ -1,15 +1,15 @@
 name: Disguise
 main: gg.rl1.disguise.DisguisePlugin
 version: 0.1.0
-description: Experimental developer-facing disguise framework
+description: Player name and skin disguises for Spigot 1.8.8
 author: 1rl
 depend: [ProtocolLib]
 commands:
   disguise:
-    description: Administration and testing of global disguise state
-    usage: /disguise <set|clear|status|reset|stats|inspect|restore>
+    description: Manage player disguises
+    usage: /disguise <set|clear|status|view|unview|skin|viewskin|reset|stats>
     permission: disguise.admin
 permissions:
   disguise.admin:
-    description: Allows editing and viewing test aliases
+    description: Manage player disguises
     default: op
