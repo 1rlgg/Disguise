@@ -12,7 +12,7 @@ public class RefreshTargetPlannerTest {
     @Test public void doesNotRefreshUnrelatedPlayers() {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID joining = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID();
-        assertTrue(new RefreshTargetPlanner(registry).around(joining, Arrays.asList(joining, a, b)).isEmpty());
+        assertTrue(new RefreshTargetPlanner(registry).around(joining, Arrays.asList(joining, a, b), pair -> false).isEmpty());
     }
 
     @Test public void includesBothDirectionsOnlyWhenDisguised() {
@@ -21,7 +21,7 @@ public class RefreshTargetPlannerTest {
         registry.setDisguise(new Disguise(other, "AliasOne"));
         registry.setDisguiseFor(other, new Disguise(joining, "AliasTwo"));
         Collection<RefreshQueue.Pair> planned = new RefreshTargetPlanner(registry)
-                .around(joining, Arrays.asList(joining, other, irrelevant, other));
+                .around(joining, Arrays.asList(joining, other, irrelevant, other), pair -> false);
         assertEquals(2, planned.size());
         assertTrue(planned.contains(new RefreshQueue.Pair(joining, other)));
         assertTrue(planned.contains(new RefreshQueue.Pair(other, joining)));
@@ -41,7 +41,7 @@ public class RefreshTargetPlannerTest {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID joining = UUID.randomUUID(), other = UUID.randomUUID();
         registry.setDisguise(new Disguise(other, "GlobalAlias"));
-        assertTrue(new RefreshTargetPlanner(registry).around(joining, Arrays.asList(other))
+        assertTrue(new RefreshTargetPlanner(registry).around(joining, Arrays.asList(other), pair -> false)
                 .contains(new RefreshQueue.Pair(joining, other)));
     }
 }

@@ -70,16 +70,6 @@ public final class RestorationReconciler {
         offset = 0;
     }
 
-    public List<RefreshQueue.Pair> select(Collection<RefreshQueue.Pair> applied) {
-        Objects.requireNonNull(applied, "applied");
-        List<RefreshQueue.Pair> result = new ArrayList<RefreshQueue.Pair>();
-        for (RefreshQueue.Pair pair : applied) {
-            if (result.size() >= limit) break;
-            result.add(pair);
-        }
-        return Collections.unmodifiableList(result);
-    }
-
     public List<RefreshQueue.Pair> selectPrioritized(Collection<RefreshQueue.Pair> applied,
                                                       Collection<RefreshQueue.Pair> urgent) {
         Objects.requireNonNull(applied, "applied");

@@ -15,10 +15,6 @@ public final class RefreshTargetPlanner {
         this.disguises = Objects.requireNonNull(disguises, "disguises");
     }
 
-    public Collection<RefreshQueue.Pair> around(UUID changedPlayer, Collection<UUID> onlinePlayers) {
-        return around(changedPlayer, onlinePlayers, pair -> false);
-    }
-
     public Collection<RefreshQueue.Pair> around(UUID changedPlayer, Collection<UUID> onlinePlayers,
                                                 Predicate<RefreshQueue.Pair> previouslyApplied) {
         Objects.requireNonNull(previouslyApplied, "previouslyApplied");

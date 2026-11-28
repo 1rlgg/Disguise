@@ -15,7 +15,7 @@ public class ShutdownRestorationBudgetTest {
         for (int i = 0; i < 1000; i++) applied.add(
                 new RefreshQueue.Pair(viewer, new UUID(i + 1, 42L)));
         RestorationReconciler budget = new RestorationReconciler(256);
-        List<RefreshQueue.Pair> subset = budget.select(applied);
+        List<RefreshQueue.Pair> subset = budget.selectPrioritized(applied, java.util.Collections.emptyList());
         assertEquals(256, subset.size());
         assertEquals(applied.subList(0, 256), subset);
         assertEquals(744, budget.omitted(applied.size()));
@@ -40,7 +40,7 @@ public class ShutdownRestorationBudgetTest {
 
     @Test public void emptyAppliedEntriesProduceNoSends() {
         RestorationReconciler budget = new RestorationReconciler(256);
-        assertTrue(budget.select(new ArrayList<RefreshQueue.Pair>()).isEmpty());
+        assertTrue(budget.selectPrioritized(new ArrayList<RefreshQueue.Pair>(), java.util.Collections.emptyList()).isEmpty());
         assertEquals(0, budget.omitted(0));
     }
 }
