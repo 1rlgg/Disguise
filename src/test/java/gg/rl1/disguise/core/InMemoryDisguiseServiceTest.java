@@ -9,6 +9,22 @@ public class InMemoryDisguiseServiceTest {
     private final UUID subject = UUID.randomUUID();
     private final UUID viewer = UUID.randomUUID();
 
+    @Test public void settingSameInstanceKeepsCachedSnapshots() {
+        InMemoryDisguiseService service = new InMemoryDisguiseService();
+        Disguise global = new Disguise(subject, "GlobalName");
+        service.setDisguise(global);
+        java.util.Map<UUID, Disguise> first = service.effectiveSnapshot(viewer);
+        service.setDisguise(global);
+        assertSame(first, service.effectiveSnapshot(viewer));
+
+        Disguise override = new Disguise(subject, "ViewerName");
+        service.setDisguiseFor(viewer, override);
+        java.util.Map<UUID, Disguise> withOverride = service.effectiveSnapshot(viewer);
+        service.setDisguiseFor(viewer, override);
+        assertSame(withOverride, service.effectiveSnapshot(viewer));
+        assertSame(override, service.getViewerOverride(viewer, subject).get());
+    }
+
     @Test public void overrideTakesPriorityAndFallsBackToGlobal() {
         InMemoryDisguiseService service = new InMemoryDisguiseService();
         service.setDisguise(new Disguise(subject, "GlobalName"));
