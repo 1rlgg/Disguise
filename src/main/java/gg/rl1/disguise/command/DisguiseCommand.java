@@ -4,7 +4,6 @@ import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
 import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
 import gg.rl1.disguise.skin.MojangSkinSource;
-import java.util.ArrayList;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import java.util.List;
@@ -204,12 +203,8 @@ public final class DisguiseCommand implements CommandExecutor {
         Player aliasPlayer = alias == null ? null : Bukkit.getPlayerExact(alias);
         boolean aliasCollision = aliasPlayer != null && aliasPlayer.isOnline()
                 && !aliasPlayer.getUniqueId().equals(subject.getUniqueId());
-        List<UUID> onlineSubjects = new ArrayList<UUID>();
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            onlineSubjects.add(online.getUniqueId());
-        }
         boolean duplicateAlias = alias != null && EntityRefreshPolicy.conflicts(
-                disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, onlineSubjects);
+                disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, disguises.subjectIds());
         boolean spectator = "SPECTATOR".equals(viewer.getGameMode().name())
                 || "SPECTATOR".equals(subject.getGameMode().name());
         sender.sendMessage(ChatColor.YELLOW + "Effective alias: "
