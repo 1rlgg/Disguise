@@ -1,9 +1,11 @@
 package gg.rl1.disguise.skin;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public final class SkinRequestTracker {
     private static final class Target {
@@ -13,12 +15,14 @@ public final class SkinRequestTracker {
             this.viewer = viewer;
             this.subject = Objects.requireNonNull(subject, "subject");
         }
-        @Override public boolean equals(Object other) {
+        @Override
+        public boolean equals(Object other) {
             if (!(other instanceof Target)) return false;
             Target target = (Target) other;
             return Objects.equals(viewer, target.viewer) && subject.equals(target.subject);
         }
-        @Override public int hashCode() {
+        @Override
+        public int hashCode() {
             return 31 * (viewer == null ? 0 : viewer.hashCode()) + subject.hashCode();
         }
     }
@@ -26,10 +30,12 @@ public final class SkinRequestTracker {
     private final int capacity;
     private final Map<Target, Long> latest = new HashMap<Target, Long>();
     private long sequence;
-    private final Map<Target, java.util.concurrent.CompletableFuture<?>> callbacks = new HashMap<>();
+    private final Map<Target, CompletableFuture<?>> callbacks = new HashMap<>();
 
     public SkinRequestTracker(int capacity) {
-        if (capacity < 1) throw new IllegalArgumentException("capacity must be positive");
+        if (capacity < 1) {
+            throw new IllegalArgumentException("capacity must be positive");
+        }
         this.capacity = capacity;
     }
 
@@ -51,7 +57,9 @@ public final class SkinRequestTracker {
 
     public synchronized void finish(UUID viewer, UUID subject, long token) {
         Target target = new Target(viewer, subject);
-        if (latest.remove(target, token)) callbacks.remove(target);
+        if (latest.remove(target, token)) {
+            callbacks.remove(target);
+        }
     }
 
     public synchronized boolean cancel(UUID viewer, UUID subject) {
@@ -63,7 +71,7 @@ public final class SkinRequestTracker {
 
     public synchronized void forgetPlayer(UUID player) {
         Objects.requireNonNull(player, "player");
-        java.util.Iterator<Target> iterator = latest.keySet().iterator();
+        Iterator<Target> iterator = latest.keySet().iterator();
         while (iterator.hasNext()) {
             Target target = iterator.next();
             if (player.equals(target.subject) || player.equals(target.viewer)) {
@@ -74,7 +82,7 @@ public final class SkinRequestTracker {
     }
 
     public synchronized void attach(UUID viewer, UUID subject, long token,
-                                    java.util.concurrent.CompletableFuture<?> callback) {
+                                    CompletableFuture<?> callback) {
         Objects.requireNonNull(callback, "callback");
         Target target = new Target(viewer, subject);
         Long current = latest.get(target);
@@ -87,14 +95,18 @@ public final class SkinRequestTracker {
     }
 
     private void cancelCallback(Target target) {
-        java.util.concurrent.CompletableFuture<?> callback = callbacks.remove(target);
-        if (callback != null) callback.cancel(false);
+        CompletableFuture<?> callback = callbacks.remove(target);
+        if (callback != null) {
+            callback.cancel(false);
+        }
     }
 
     public synchronized int size() { return latest.size(); }
     public synchronized void clear() {
         latest.clear();
-        for (java.util.concurrent.CompletableFuture<?> callback : callbacks.values()) callback.cancel(false);
+        for (CompletableFuture<?> callback : callbacks.values()) {
+            callback.cancel(false);
+        }
         callbacks.clear();
     }
 }
