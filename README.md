@@ -1,38 +1,40 @@
 # Disguise
 
-A Spigot 1.8.8 plugin for changing how other players see a player's name and skin. It uses ProtocolLib to modify player-info packets and supports both global and viewer-specific disguises.
+A player disguise plugin for Spigot 1.8.8. It uses ProtocolLib to change the names and skins other players see, with support for global disguises and per-viewer overrides.
 
 ## Requirements
 
 - Java 8
 - Spigot 1.8.8
 - ProtocolLib 4.8.0
+- Maven (for building)
 
 ## Build
 
-Run `mvn clean verify` and copy the JAR from `target/` into the server's `plugins` folder. ProtocolLib must also be installed.
+```sh
+mvn clean verify
+```
 
-## Usage
+Copy the JAR from `target/` into your server's `plugins` folder. Install ProtocolLib alongside it.
 
-The `/disguise` command requires `disguise.admin` (OP by default). For example:
+## Commands
+
+Commands require `disguise.admin` (OP by default).
 
 ```text
-/disguise set <player> <name>
+/disguise set <player> <alias>
 /disguise clear <player>
 /disguise status <player>
-/disguise skin <player> <player-or-uuid>
-/disguise view <viewer> <player> <name>
+/disguise view <viewer> <player> <alias>
 /disguise unview <viewer> <player>
+/disguise viewstatus <viewer> <player>
+/disguise skin <player> <player-or-uuid>
+/disguise viewskin <viewer> <player> <player-or-uuid>
 /disguise reset
 ```
 
-Run `/disguise` for other admin and debug commands.
+Run `/disguise` for the other admin commands.
 
-## Config
+## Configuration
 
-```yaml
-experimental-tab-refresh: false
-experimental-entity-refresh: false
-```
-
-Both refresh options are disabled by default; entity refresh requires tab refresh. The packet-based appearance updates are still being tested, especially alongside scoreboards and vanish plugins. Use a test server before enabling them.
+The optional tab-list and entity refresh features are disabled by default in `config.yml`. Entity refresh needs tab refresh enabled. Both are experimental, so test them on a separate server before using them with other plugins.
