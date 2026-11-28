@@ -23,12 +23,16 @@ public final class EntityRefreshTransaction {
             transport.send(destroy);
             transport.send(respawn);
             transport.send(head);
-            for (T item : equipment) transport.send(item);
+            for (T item : equipment) {
+                transport.send(item);
+            }
         } catch (InvocationTargetException | RuntimeException failure) {
             trySend(transport, destroy, failure);
             trySend(transport, recoverySpawn, failure);
             trySend(transport, head, failure);
-            for (T item : equipment) trySend(transport, item, failure);
+            for (T item : equipment) {
+                trySend(transport, item, failure);
+            }
             throw failure;
         }
     }
@@ -37,7 +41,9 @@ public final class EntityRefreshTransaction {
         try {
             transport.send(packet);
         } catch (InvocationTargetException | RuntimeException error) {
-            if (error != original) original.addSuppressed(error);
+            if (error != original) {
+                original.addSuppressed(error);
+            }
         }
     }
 
