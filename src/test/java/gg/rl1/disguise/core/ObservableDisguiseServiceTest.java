@@ -27,4 +27,23 @@ public class ObservableDisguiseServiceTest {
         assertEquals(1, events.size());
         assertEquals("GlobalName", events.get(0).getAfter().get().getName());
     }
+    @Test public void subjectQueriesIncludeViewerOverrides() {
+        UUID viewer = UUID.randomUUID();
+        UUID otherViewer = UUID.randomUUID();
+        UUID subject = UUID.randomUUID();
+        ObservableDisguiseService service = new ObservableDisguiseService(
+                new InMemoryDisguiseService(), transition -> { }, () -> Arrays.asList(viewer));
+
+        assertFalse(service.hasAnySubjects());
+        service.setDisguiseFor(viewer, new Disguise(subject, "PrivateAlias"));
+        assertTrue(service.hasAnySubjects());
+        assertTrue(service.hasAnySubjectsFor(viewer));
+        assertFalse(service.hasAnySubjectsFor(otherViewer));
+        assertTrue(service.subjectIds().contains(subject));
+
+        service.clear();
+        assertFalse(service.hasAnySubjects());
+        assertTrue(service.subjectIds().isEmpty());
+    }
+
 }
