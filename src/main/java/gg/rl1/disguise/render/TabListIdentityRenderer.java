@@ -225,7 +225,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
     private void processRefresh(RefreshQueue.Pair pair) {
         boolean manualRestore = manualRestores.remove(pair);
-        if (!RefreshPolicy.mayAttempt(retries.suppressed(pair))) {
+        if (retries.suppressed(pair)) {
             return;
         }
 
@@ -239,7 +239,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
         boolean currentDisguise = state != null
                 && state.getDisguiseFor(pair.getViewer(), pair.getSubject()).isPresent();
-        if (state != null && !RefreshPolicy.shouldSend(currentDisguise, applied.contains(pair))) {
+        if (state != null && !currentDisguise && !applied.contains(pair)) {
             retries.succeeded(pair);
             return;
         }
@@ -255,7 +255,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
                 }
             }
         } catch (InvocationTargetException | RuntimeException ex) {
-            if (RefreshPolicy.keepForRestore(currentDisguise, applied.contains(pair))) {
+            if (currentDisguise || applied.contains(pair)) {
                 applied.applied(pair);
             }
             boolean retry = retries.shouldRetry(pair);
