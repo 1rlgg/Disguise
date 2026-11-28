@@ -104,9 +104,8 @@ public final class SkinCommandHandler {
         if (!requests.isCurrent(viewerId, subjectId, token)) return;
         try {
             Player currentSubject = Bukkit.getPlayer(subjectId);
-            Player currentViewer = viewerId == null ? null : Bukkit.getPlayer(viewerId);
             if (currentSubject == null || !currentSubject.isOnline()
-                    || (viewerId != null && (currentViewer == null || !currentViewer.isOnline()))) {
+                    || (viewerId != null && !isViewerOnline(viewerId))) {
                 reply(sender, ChatColor.YELLOW + "Player disconnected; skin request discarded.");
             } else if (error != null) {
                 plugin.getLogger().log(Level.WARNING, "Signed texture lookup failed for " + sourceId, error);
@@ -134,6 +133,11 @@ public final class SkinCommandHandler {
 
     public void clearPending() {
         requests.clear();
+    }
+
+    private boolean isViewerOnline(UUID viewerId) {
+        Player viewer = Bukkit.getPlayer(viewerId);
+        return viewer != null && viewer.isOnline();
     }
 
     private void reply(CommandSender sender, String message) {

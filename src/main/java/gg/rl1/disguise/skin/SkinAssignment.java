@@ -13,7 +13,7 @@ public final class SkinAssignment {
         this.disguises = Objects.requireNonNull(disguises, "disguises");
     }
 
-    private static void validate(UUID playerId, Disguise expected, SkinProperty skin) {
+    private boolean update(UUID viewerId, UUID playerId, Disguise expected, SkinProperty skin) {
         Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(expected, "expected");
         Objects.requireNonNull(skin, "skin");
@@ -23,10 +23,7 @@ public final class SkinAssignment {
         if (!playerId.equals(expected.getPlayerId())) {
             throw new IllegalArgumentException("Target mismatch");
         }
-    }
 
-    private boolean update(UUID viewerId, UUID playerId, Disguise expected, SkinProperty skin) {
-        validate(playerId, expected, skin);
         Disguise current = viewerId == null
                 ? disguises.getDisguise(playerId).orElse(null)
                 : disguises.getViewerOverride(viewerId, playerId).orElse(null);
