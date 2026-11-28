@@ -62,17 +62,17 @@ public final class ObservableDisguiseService implements DisguiseService {
     }
 
     private void update(UUID subject, Runnable mutation) {
-        List<UUID> recipients = new ArrayList<UUID>(viewers.get());
-        recipients.removeIf(subject::equals);
-        List<Disguise> previous = new ArrayList<Disguise>(recipients.size());
-        for (UUID viewer : recipients)
-            previous.add(delegate.getDisguiseFor(viewer, subject).orElse(null));
+        Map<UUID, Disguise> previous = new LinkedHashMap<UUID, Disguise>();
+        for (UUID viewer : viewers.get()) {
+            if (!subject.equals(viewer)) {
+                previous.put(viewer, delegate.getDisguiseFor(viewer, subject).orElse(null));
+            }
+        }
         mutation.run();
-        for (int i = 0; i < recipients.size(); i++) {
-            UUID viewer = recipients.get(i);
-            Disguise before = previous.get(i);
+        for (Map.Entry<UUID, Disguise> entry : previous.entrySet()) {
+            UUID viewer = entry.getKey();
             Disguise after = delegate.getDisguiseFor(viewer, subject).orElse(null);
-            notifyChange(viewer, subject, before, after);
+            notifyChange(viewer, subject, entry.getValue(), after);
         }
     }
 
