@@ -156,22 +156,17 @@ public final class ObservableDisguiseService implements DisguiseService {
             return;
         }
         Collection<UUID> recipients = new ArrayList<UUID>(viewers.get());
-        Map<UUID, Map<UUID, Disguise>> before =
-                new LinkedHashMap<UUID, Map<UUID, Disguise>>();
+        List<IdentityTransition> restorations = new ArrayList<IdentityTransition>();
         for (UUID subject : delegate.subjectIds()) {
-            Map<UUID, Disguise> identities = new LinkedHashMap<UUID, Disguise>();
             for (UUID viewer : recipients) {
                 Disguise previous = delegate.getDisguiseFor(viewer, subject).orElse(null);
-                if (previous != null) identities.put(viewer, previous);
+                IdentityTransition.plan(viewer, subject, previous, null)
+                        .ifPresent(restorations::add);
             }
-            if (!identities.isEmpty()) before.put(subject, identities);
         }
         delegate.clear();
-        for (java.util.Map.Entry<UUID, Map<UUID, Disguise>> subject : before.entrySet()) {
-            for (java.util.Map.Entry<UUID, Disguise> identity : subject.getValue().entrySet()) {
-                IdentityTransition.plan(identity.getKey(), subject.getKey(), identity.getValue(), null)
-                        .ifPresent(renderer::accept);
-            }
+        for (IdentityTransition transition : restorations) {
+            renderer.accept(transition);
         }
     }
 }
