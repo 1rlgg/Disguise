@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -88,8 +89,19 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         skins = new AsyncSkinService(new MojangSkinSource(3000, 5000),
                 new SkinCache(512, TimeUnit.MINUTES.toNanos(30)), 2, 128);
         skinCommands = new SkinCommandHandler(this, disguises, skins);
-        getCommand("disguise").setExecutor(new DisguiseCommand(disguises,
-                skinCommands, () -> new DisguiseDiagnostics(
+        getCommand("disguise").setExecutor(new DisguiseCommand(disguises, skinCommands,
+                this::diagnosticLines,
+                (viewer, subject) -> tabRenderer != null
+                        && tabRenderer.requestOriginalRestoration(viewer, subject)));
+        packets.addPacketListener(new PlayerInfoPacketListener(this, new PlayerInfoRewriter(registry)));
+        Bukkit.getPluginManager().registerEvents(this, this);
+        if (tabRenderer != null) Bukkit.getScheduler().runTaskTimer(this, () -> tabRenderer.flush(32), 1L, 1L);
+        getLogger().info("Tab refresh: " + experimentalRefresh + "; EXPERIMENTAL entity refresh: " + entityRefresh);
+    }
+
+    private List<String> diagnosticLines() {
+        return new DisguiseDiagnostics(
+
                         tabRenderer != null, spawnPackets != null,
                         tabRenderer == null ? 0 : tabRenderer.pendingCount(),
                         tabRenderer == null ? 0 : tabRenderer.appliedCount(),
@@ -108,13 +120,7 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
                         tabRenderer == null ? 0 : tabRenderer.averageFlushMicros(),
                         tabRenderer == null ? 0 : tabRenderer.peakFlushMicros(),
                         tabRenderer == null ? 0 : tabRenderer.deferredCount(),
-                        tabRenderer == null ? 0 : tabRenderer.deferredOverflowCount()).lines(),
-                (viewer, subject) -> tabRenderer != null
-                        && tabRenderer.requestOriginalRestoration(viewer, subject)));
-        packets.addPacketListener(new PlayerInfoPacketListener(this, new PlayerInfoRewriter(registry)));
-        Bukkit.getPluginManager().registerEvents(this, this);
-        if (tabRenderer != null) Bukkit.getScheduler().runTaskTimer(this, () -> tabRenderer.flush(32), 1L, 1L);
-        getLogger().info("Tab refresh: " + experimentalRefresh + "; EXPERIMENTAL entity refresh: " + entityRefresh);
+                        tabRenderer == null ? 0 : tabRenderer.deferredOverflowCount()).lines();
     }
 
     private Collection<UUID> onlineViewerIds() {
