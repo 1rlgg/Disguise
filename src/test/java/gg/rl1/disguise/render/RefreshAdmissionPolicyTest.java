@@ -13,7 +13,7 @@ public class RefreshAdmissionPolicyTest {
         assertTrue(ledger.shouldRetry(pair));
         assertFalse(ledger.shouldRetry(pair));
         assertTrue(ledger.suppressed(pair));
-        ledger.newTransition(pair);
+        ledger.succeeded(pair);
         assertFalse(ledger.suppressed(pair));
     }
 
