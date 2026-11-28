@@ -85,26 +85,19 @@ public final class TrackedSpawnPackets {
         if (entityIds == null || entityIds.length == 0) return;
         Map<RefreshQueue.Pair, Integer> keys = byViewer.get(viewer);
         if (keys == null) return;
-        Set<Integer> ids = null;
-        if (entityIds.length > 8) {
-            ids = new HashSet<>();
-            for (int id : entityIds) ids.add(id);
+        Set<Integer> ids = new HashSet<Integer>();
+        for (int id : entityIds) {
+            ids.add(id);
         }
         Iterator<Map.Entry<RefreshQueue.Pair, Integer>> iterator = keys.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<RefreshQueue.Pair, Integer> entry = iterator.next();
-            int entityId = entry.getValue();
-            if (ids == null ? containsEntity(entityIds, entityId) : ids.contains(entityId)) {
+            if (ids.contains(entry.getValue())) {
                 cache.remove(entry.getKey());
                 iterator.remove();
             }
         }
         if (keys.isEmpty()) byViewer.remove(viewer);
-    }
-
-    private static boolean containsEntity(int[] ids, int entityId) {
-        for (int id : ids) if (id == entityId) return true;
-        return false;
     }
 
     private void unindex(RefreshQueue.Pair key) {
