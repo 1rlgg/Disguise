@@ -12,6 +12,22 @@ public class DisguiseTest {
         assertSame(skin, new Disguise(id, "Player123", skin).getSkin().get());
     }
 
+    @Test public void equalDisguisesHaveEqualHashCodes() {
+        UUID player = UUID.randomUUID();
+        SkinProperty firstSkin = new SkinProperty("dGVzdA==", "c2ln");
+        SkinProperty sameSkin = new SkinProperty("dGVzdA==", "c2ln");
+
+        assertEquals(firstSkin, sameSkin);
+        assertEquals(firstSkin.hashCode(), sameSkin.hashCode());
+
+        Disguise first = new Disguise(player, "Player123", firstSkin);
+        Disguise same = new Disguise(player, "Player123", sameSkin);
+        assertEquals(first, same);
+        assertEquals(first.hashCode(), same.hashCode());
+        assertNotEquals(first, new Disguise(player, "Player456", sameSkin));
+        assertNotEquals(first, new Disguise(player, "Player123"));
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void rejectsOversizedNames() {
         new Disguise(UUID.randomUUID(), "ThisNameIsWayTooLong");
