@@ -29,8 +29,7 @@ public final class InMemoryDisguiseService implements DisguiseService {
         if (global.put(disguise.getPlayerId(), disguise) == null) {
             cachedSubjectIds = null;
         }
-        effectiveSnapshots.clear();
-        packetSnapshots.clear();
+        invalidateAllSnapshots();
     }
 
     @Override
@@ -43,8 +42,7 @@ public final class InMemoryDisguiseService implements DisguiseService {
         boolean removed = global.remove(Objects.requireNonNull(playerId, "playerId")) != null;
         if (removed) {
             cachedSubjectIds = null;
-            effectiveSnapshots.clear();
-            packetSnapshots.clear();
+            invalidateAllSnapshots();
         }
         return removed;
     }
@@ -130,12 +128,21 @@ public final class InMemoryDisguiseService implements DisguiseService {
         return safe;
     }
 
+    private void invalidateAllSnapshots() {
+        effectiveSnapshots.clear();
+        packetSnapshots.clear();
+    }
+
+    private void invalidateViewerSnapshot(UUID viewerId) {
+        effectiveSnapshots.remove(viewerId);
+        packetSnapshots.remove(viewerId);
+    }
+
     @Override
     public synchronized void clear() {
         global.clear();
         perViewer.clear();
-        effectiveSnapshots.clear();
-        packetSnapshots.clear();
+        invalidateAllSnapshots();
         cachedSubjectIds = null;
     }
 
@@ -151,8 +158,7 @@ public final class InMemoryDisguiseService implements DisguiseService {
         if (overrides.put(disguise.getPlayerId(), disguise) == null) {
             cachedSubjectIds = null;
         }
-        effectiveSnapshots.remove(viewerId);
-        packetSnapshots.remove(viewerId);
+        invalidateViewerSnapshot(viewerId);
     }
 
     @Override
@@ -189,8 +195,7 @@ public final class InMemoryDisguiseService implements DisguiseService {
         }
         if (removed) {
             cachedSubjectIds = null;
-            effectiveSnapshots.remove(viewerId);
-            packetSnapshots.remove(viewerId);
+            invalidateViewerSnapshot(viewerId);
         }
         return removed;
     }
@@ -208,12 +213,10 @@ public final class InMemoryDisguiseService implements DisguiseService {
                 iterator.remove();
             }
         }
-        effectiveSnapshots.remove(playerId);
-        packetSnapshots.remove(playerId);
+        invalidateViewerSnapshot(playerId);
         if (changed) {
             cachedSubjectIds = null;
-            effectiveSnapshots.clear();
-            packetSnapshots.clear();
+            invalidateAllSnapshots();
         }
     }
 }
