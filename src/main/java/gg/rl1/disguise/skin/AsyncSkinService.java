@@ -103,11 +103,13 @@ public final class AsyncSkinService implements AutoCloseable {
         synchronized (this) {
             inFlight.remove(id, shared);
             stopped = closed;
-            if (!stopped && failure == null) {
-                cache.put(id, skin);
-                failures.succeeded(id);
-            } else if (!stopped) {
-                failures.failed(id);
+            if (!stopped) {
+                if (failure == null) {
+                    cache.put(id, skin);
+                    failures.succeeded(id);
+                } else {
+                    failures.failed(id);
+                }
             }
         }
 
