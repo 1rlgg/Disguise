@@ -92,37 +92,13 @@ public final class LegacyEntityRefresh {
                 EntityRefreshPolicy.withinTrackingRange(viewerLocation.distanceSquared(subjectLocation),
                         Bukkit.getViewDistance()), matchingSpawn)) return false;
 
-        PacketContainer spawn = tracked.getPacket();
-        Location loc = subjectLocation;
-        spawn.getIntegers().write(1, fixed(loc.getX()));
-        spawn.getIntegers().write(2, fixed(loc.getY()));
-        spawn.getIntegers().write(3, fixed(loc.getZ()));
-        spawn.getBytes().write(0, angle(loc.getYaw()));
-        spawn.getBytes().write(1, angle(loc.getPitch()));
-        spawn.getDataWatcherModifier().write(0, WrappedDataWatcher.getEntityWatcher(subject));
-
-        ItemStack hand = subject.getItemInHand();
-        spawn.getShorts().write(0, heldItemId(hand == null ? 0 : hand.getTypeId()));
-
+        PacketContainer spawn = prepareSpawn(tracked, subject, subjectLocation);
         PacketContainer destroy = packets.createPacket(PacketType.Play.Server.ENTITY_DESTROY);
         destroy.getIntegerArrays().write(0, new int[]{tracked.getEntityId()});
         PacketContainer head = packets.createPacket(PacketType.Play.Server.ENTITY_HEAD_ROTATION);
         head.getIntegers().write(0, tracked.getEntityId());
-        head.getBytes().write(0, angle(loc.getYaw()));
-
-        ItemStack[] equipment = new ItemStack[]{
-                subject.getItemInHand(), subject.getInventory().getBoots(),
-                subject.getInventory().getLeggings(), subject.getInventory().getChestplate(),
-                subject.getInventory().getHelmet()};
-        PacketContainer[] gear = new PacketContainer[5];
-        for (int slot = 0; slot < equipment.length; slot++) {
-            PacketContainer item = packets.createPacket(PacketType.Play.Server.ENTITY_EQUIPMENT);
-            item.getIntegers().write(0, tracked.getEntityId());
-
-            item.getShorts().write(0, equipmentSlot(slot));
-            item.getItemModifier().write(0, equipment[slot]);
-            gear[slot] = item;
-        }
+        head.getBytes().write(0, angle(subjectLocation.getYaw()));
+        PacketContainer[] gear = equipmentPackets(subject, tracked.getEntityId());
 
         tab.refresh(viewer, subject);
 
@@ -130,6 +106,37 @@ public final class LegacyEntityRefresh {
                 java.util.Arrays.asList(gear),
                 packet -> packets.sendServerPacket(viewer, packet, false));
         return true;
+    }
+
+    private PacketContainer prepareSpawn(TrackedSpawnPackets.Snapshot tracked,
+                                         Player subject, Location location) {
+        PacketContainer spawn = tracked.getPacket();
+        spawn.getIntegers().write(1, fixed(location.getX()));
+        spawn.getIntegers().write(2, fixed(location.getY()));
+        spawn.getIntegers().write(3, fixed(location.getZ()));
+        spawn.getBytes().write(0, angle(location.getYaw()));
+        spawn.getBytes().write(1, angle(location.getPitch()));
+        spawn.getDataWatcherModifier().write(0, WrappedDataWatcher.getEntityWatcher(subject));
+
+        ItemStack hand = subject.getItemInHand();
+        spawn.getShorts().write(0, heldItemId(hand == null ? 0 : hand.getTypeId()));
+        return spawn;
+    }
+
+    private PacketContainer[] equipmentPackets(Player subject, int entityId) {
+        ItemStack[] equipment = new ItemStack[]{
+                subject.getItemInHand(), subject.getInventory().getBoots(),
+                subject.getInventory().getLeggings(), subject.getInventory().getChestplate(),
+                subject.getInventory().getHelmet()};
+        PacketContainer[] gear = new PacketContainer[equipment.length];
+        for (int slot = 0; slot < equipment.length; slot++) {
+            PacketContainer item = packets.createPacket(PacketType.Play.Server.ENTITY_EQUIPMENT);
+            item.getIntegers().write(0, entityId);
+            item.getShorts().write(0, equipmentSlot(slot));
+            item.getItemModifier().write(0, equipment[slot]);
+            gear[slot] = item;
+        }
+        return gear;
     }
 
     public static short heldItemId(int id) {
