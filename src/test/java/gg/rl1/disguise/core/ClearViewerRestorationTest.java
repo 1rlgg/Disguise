@@ -46,6 +46,24 @@ public class ClearViewerRestorationTest {
         assertFalse(events.get(0).getAfter().isPresent());
     }
 
+    @Test public void clearingViewerSkipsUnchangedSubjects() {
+        UUID viewer = UUID.randomUUID(), changed = UUID.randomUUID(), other = UUID.randomUUID();
+        InMemoryDisguiseService registry = new InMemoryDisguiseService();
+        List<IdentityTransition> events = new ArrayList<IdentityTransition>();
+        ObservableDisguiseService service = new ObservableDisguiseService(registry,
+                events::add, () -> Arrays.asList(viewer, other));
+        service.setDisguise(new Disguise(changed, "GlobalName"));
+        service.setDisguise(new Disguise(other, "OtherName"));
+        service.setDisguiseFor(viewer, new Disguise(changed, "PrivateName"));
+        events.clear();
+
+        service.clearPlayer(viewer);
+
+        assertEquals(1, events.size());
+        assertEquals(changed, events.get(0).getSubjectId());
+        assertEquals("GlobalName", events.get(0).getAfter().get().getName());
+    }
+
     @Test public void clearPlayerDoesNotNotifyOfflineViewer() {
         UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID(), online = UUID.randomUUID();
         InMemoryDisguiseService registry = new InMemoryDisguiseService();

@@ -160,7 +160,10 @@ public final class ObservableDisguiseService implements DisguiseService {
         if (beforeSubject.containsKey(id)) {
             for (UUID subject : delegate.subjectIds()) {
                 if (!subject.equals(id)) {
-                    beforeViewer.put(subject, delegate.getDisguiseFor(id, subject).orElse(null));
+                    Disguise previous = delegate.getDisguiseFor(id, subject).orElse(null);
+                    if (previous != null) {
+                        beforeViewer.put(subject, previous);
+                    }
                 }
             }
         }
