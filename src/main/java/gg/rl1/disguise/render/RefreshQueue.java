@@ -1,9 +1,9 @@
 package gg.rl1.disguise.render;
 
-import java.util.Iterator;
-import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -39,7 +39,9 @@ public final class RefreshQueue {
     private long droppedRestoration;
 
     public RefreshQueue(int capacity) {
-        if (capacity < 1) throw new IllegalArgumentException("capacity must be positive");
+        if (capacity < 1) {
+            throw new IllegalArgumentException("capacity must be positive");
+        }
         this.capacity = capacity;
     }
 
@@ -76,11 +78,10 @@ public final class RefreshQueue {
         if (urgent.contains(pair)) return true;
         if (normal.remove(pair)) {
             urgent.add(pair);
-                        return true;
+            return true;
         }
         if (size() >= capacity) {
             if (normal.isEmpty()) {
-
                 droppedRestoration++;
                 return false;
             }
@@ -104,7 +105,9 @@ public final class RefreshQueue {
 
     public List<Pair> poll(int limit) {
         if (limit < 1) throw new IllegalArgumentException("limit must be positive");
-        if (size() == 0) return Collections.emptyList();
+        if (size() == 0) {
+            return Collections.emptyList();
+        }
         List<Pair> out = new ArrayList<Pair>(Math.min(limit, size()));
         drain(urgent, out, limit);
         drain(normal, out, limit);
@@ -122,7 +125,9 @@ public final class RefreshQueue {
 
     public boolean cancel(Pair pair) {
         Objects.requireNonNull(pair, "pair");
-        return normal.remove(pair) | urgent.remove(pair);
+        boolean removedNormal = normal.remove(pair);
+        boolean removedUrgent = urgent.remove(pair);
+        return removedNormal || removedUrgent;
     }
 
     public void forget(UUID playerId) {
@@ -149,7 +154,9 @@ public final class RefreshQueue {
     public long droppedCosmetic() { return droppedCosmetic; }
     public long droppedRestoration() { return droppedRestoration; }
     public void clear() {
-        normal.clear(); urgent.clear();
-        droppedCosmetic = 0; droppedRestoration = 0;
+        normal.clear();
+        urgent.clear();
+        droppedCosmetic = 0;
+        droppedRestoration = 0;
     }
 }
