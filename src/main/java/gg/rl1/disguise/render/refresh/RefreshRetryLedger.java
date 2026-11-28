@@ -80,5 +80,10 @@ public final class RefreshRetryLedger {
     public int size() { return failures.size(); }
     public long exhaustedCount() { return exhausted; }
     public long overflowCount() { return overflow; }
-    public void clear() { failures.clear(); terminal.clear(); exhausted = 0; overflow = 0; }
+    public void clear() {
+        failures.clear();
+        terminal.clear();
+        exhausted = 0;
+        overflow = 0;
+    }
 }
