@@ -84,9 +84,8 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
             tabRenderer = new TabListIdentityRenderer(tab, getLogger(), 2048, registry, world);
             refreshPlanner = new RefreshTargetPlanner(registry);
         }
-        Consumer<IdentityTransition> renderer = experimentalRefresh ? tabRenderer : transition -> getLogger().fine(() -> "Identity transition for viewer "
-                + transition.getViewerId() + " subject " + transition.getSubjectId()
-                + ": " + (transition.getAfter().isPresent() ? "disguise requested" : "restore requested"));
+        Consumer<IdentityTransition> renderer = experimentalRefresh
+                ? tabRenderer : this::logIdentityChange;
         disguises = new ObservableDisguiseService(registry, renderer, this::onlineViewerIds, this::assertMainThread);
         skins = new AsyncSkinService(new MojangSkinSource(3000, 5000),
                 new SkinCache(512, TimeUnit.MINUTES.toNanos(30)), 2, 128);
@@ -101,6 +100,12 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
             Bukkit.getScheduler().runTaskTimer(this, () -> tabRenderer.flush(32), 1L, 1L);
         }
         getLogger().info("Tab refresh: " + experimentalRefresh + "; EXPERIMENTAL entity refresh: " + entityRefresh);
+    }
+
+    private void logIdentityChange(IdentityTransition transition) {
+        getLogger().fine(() -> "Identity transition for viewer "
+                + transition.getViewerId() + " subject " + transition.getSubjectId()
+                + ": " + (transition.getAfter().isPresent() ? "disguise requested" : "restore requested"));
     }
 
     private List<String> diagnosticLines() {
