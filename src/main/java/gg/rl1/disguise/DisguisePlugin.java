@@ -136,23 +136,31 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
     }
 
     private void assertMainThread() {
-        if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Disguise mutations require the primary server thread");
+        if (!Bukkit.isPrimaryThread()) {
+            throw new IllegalStateException("Disguise mutations require the primary server thread");
+        }
         if (!isEnabled() || disguises == null) {
             throw new IllegalStateException("Disguise mutations require an enabled plugin");
         }
     }
 
     private void scheduleResync(UUID playerId) {
-        if (tabRenderer == null) return;
+        if (tabRenderer == null) {
+            return;
+        }
         BukkitTask previous = resyncTasks.remove(playerId);
         if (previous != null) {
             previous.cancel();
         }
         BukkitTask task = Bukkit.getScheduler().runTaskLater(this, () -> {
             resyncTasks.remove(playerId);
-            if (tabRenderer == null || refreshPlanner == null || !isEnabled()) return;
+            if (tabRenderer == null || refreshPlanner == null || !isEnabled()) {
+                return;
+            }
             Player player = Bukkit.getPlayer(playerId);
-            if (player == null || !player.isOnline()) return;
+            if (player == null || !player.isOnline()) {
+                return;
+            }
             for (RefreshQueue.Pair pair : refreshPlanner.around(playerId, onlineViewerIds(),
                     candidate -> tabRenderer.wasApplied(candidate.getViewer(), candidate.getSubject()))) {
                 tabRenderer.enqueue(pair.getViewer(), pair.getSubject());
@@ -179,7 +187,9 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
-        if (spawnPackets == null || event.getTo() == null) return;
+        if (spawnPackets == null || event.getTo() == null) {
+            return;
+        }
         if (EntityRefreshPolicy.invalidates(
                 !event.getFrom().getWorld().equals(event.getTo().getWorld()),
                 event.getFrom().getX(), event.getFrom().getY(), event.getFrom().getZ(),
@@ -201,11 +211,17 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         if (pendingResync != null) {
             pendingResync.cancel();
         }
-        if (skinCommands != null) skinCommands.forgetPlayer(id);
+        if (skinCommands != null) {
+            skinCommands.forgetPlayer(id);
+        }
         if (disguises != null && isEnabled()) disguises.clearPlayer(id);
         else if (registry != null) registry.clearPlayer(id);
-        if (tabRenderer != null) tabRenderer.forget(id);
-        if (spawnPackets != null) spawnPackets.forget(id);
+        if (tabRenderer != null) {
+            tabRenderer.forget(id);
+        }
+        if (spawnPackets != null) {
+            spawnPackets.forget(id);
+        }
     }
 
     @Override
@@ -241,13 +257,17 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
     }
 
     public DisguiseService getDisguiseService() {
-        if (disguises == null) throw new IllegalStateException("Plugin is not enabled");
+        if (disguises == null) {
+            throw new IllegalStateException("Plugin is not enabled");
+        }
         assertMainThread();
         return disguises;
     }
 
     public AsyncSkinService getSkinService() {
-        if (skins == null) throw new IllegalStateException("Plugin is not enabled");
+        if (skins == null) {
+            throw new IllegalStateException("Plugin is not enabled");
+        }
         return skins;
     }
 }
