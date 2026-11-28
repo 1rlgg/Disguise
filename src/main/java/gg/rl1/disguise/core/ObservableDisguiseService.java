@@ -53,6 +53,14 @@ public final class ObservableDisguiseService implements DisguiseService {
         }
     }
 
+    private void notifyChange(UUID viewer, UUID subject, Disguise before, Disguise after) {
+        Optional<IdentityTransition> transition = IdentityTransition.plan(viewer, subject, before, after);
+        if (transition.isPresent()) {
+            renderer.accept(transition.get());
+            refreshAliasNeighbours(viewer, subject, before, after);
+        }
+    }
+
     private void update(UUID subject, Runnable mutation) {
         List<UUID> recipients = new ArrayList<UUID>(viewers.get());
         recipients.removeIf(subject::equals);
@@ -64,12 +72,7 @@ public final class ObservableDisguiseService implements DisguiseService {
             UUID viewer = recipients.get(i);
             Disguise before = previous.get(i);
             Disguise after = delegate.getDisguiseFor(viewer, subject).orElse(null);
-            Optional<IdentityTransition> transition =
-                    IdentityTransition.plan(viewer, subject, before, after);
-            if (transition.isPresent()) {
-                renderer.accept(transition.get());
-                refreshAliasNeighbours(viewer, subject, before, after);
-            }
+            notifyChange(viewer, subject, before, after);
         }
     }
 
@@ -96,11 +99,7 @@ public final class ObservableDisguiseService implements DisguiseService {
         delegate.setDisguiseFor(viewerId, disguise);
         if (!viewers.get().contains(viewerId)) return;
         Disguise after = delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null);
-        Optional<IdentityTransition> transition = IdentityTransition.plan(viewerId, disguise.getPlayerId(), before, after);
-        if (transition.isPresent()) {
-            renderer.accept(transition.get());
-            refreshAliasNeighbours(viewerId, disguise.getPlayerId(), before, after);
-        }
+        notifyChange(viewerId, disguise.getPlayerId(), before, after);
     }
 
     @Override public Optional<Disguise> getDisguiseFor(UUID viewerId, UUID subjectId) {
@@ -117,11 +116,7 @@ public final class ObservableDisguiseService implements DisguiseService {
         boolean removed = delegate.removeDisguiseFor(viewerId, subjectId);
         if (removed && viewers.get().contains(viewerId)) {
             Disguise after = delegate.getDisguiseFor(viewerId, subjectId).orElse(null);
-            Optional<IdentityTransition> transition = IdentityTransition.plan(viewerId, subjectId, before, after);
-            if (transition.isPresent()) {
-                renderer.accept(transition.get());
-                refreshAliasNeighbours(viewerId, subjectId, before, after);
-            }
+            notifyChange(viewerId, subjectId, before, after);
         }
         return removed;
     }
@@ -147,21 +142,11 @@ public final class ObservableDisguiseService implements DisguiseService {
             UUID viewer = online.get(i);
             Disguise before = beforeSubject.get(i);
             Disguise after = delegate.getDisguiseFor(viewer, id).orElse(null);
-            Optional<IdentityTransition> transition =
-                    IdentityTransition.plan(viewer, id, before, after);
-            if (transition.isPresent()) {
-                renderer.accept(transition.get());
-                refreshAliasNeighbours(viewer, id, before, after);
-            }
+            notifyChange(viewer, id, before, after);
         }
         for (java.util.Map.Entry<UUID, Disguise> entry : beforeViewer.entrySet()) {
             Disguise after = delegate.getDisguiseFor(id, entry.getKey()).orElse(null);
-            Optional<IdentityTransition> transition =
-                    IdentityTransition.plan(id, entry.getKey(), entry.getValue(), after);
-            if (transition.isPresent()) {
-                renderer.accept(transition.get());
-                refreshAliasNeighbours(id, entry.getKey(), entry.getValue(), after);
-            }
+            notifyChange(id, entry.getKey(), entry.getValue(), after);
         }
     }
 
