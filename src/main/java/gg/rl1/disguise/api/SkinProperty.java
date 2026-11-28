@@ -32,4 +32,21 @@ public final class SkinProperty {
     public String getValue() { return value; }
     public String getSignature() { return signature; }
     public boolean isSigned() { return signature != null; }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof SkinProperty)) {
+            return false;
+        }
+        SkinProperty skin = (SkinProperty) other;
+        return value.equals(skin.value) && Objects.equals(signature, skin.signature);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(value, signature);
+    }
 }
