@@ -13,6 +13,8 @@ import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Objects;
+import java.util.Collection;
+import java.util.ArrayList;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -47,8 +49,15 @@ public final class LegacyEntityRefresh {
                 && !conflicting.getUniqueId().equals(subject.getUniqueId());
 
         if (!aliasCollision && alias != null && disguises != null) {
+            Collection<UUID> candidates = disguises.subjectIds();
+            if (candidates.isEmpty()) {
+                candidates = new ArrayList<UUID>();
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    candidates.add(online.getUniqueId());
+                }
+            }
             aliasCollision = EntityRefreshPolicy.conflicts(
-                    disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, disguises.subjectIds());
+                    disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, candidates);
         }
 
         return EntityRefreshPolicy.mayRefreshEntity(
