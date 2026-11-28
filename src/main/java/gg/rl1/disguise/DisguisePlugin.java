@@ -214,8 +214,11 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         if (skinCommands != null) {
             skinCommands.forgetPlayer(id);
         }
-        if (disguises != null && isEnabled()) disguises.clearPlayer(id);
-        else if (registry != null) registry.clearPlayer(id);
+        if (disguises != null && isEnabled()) {
+            disguises.clearPlayer(id);
+        } else if (registry != null) {
+            registry.clearPlayer(id);
+        }
         if (tabRenderer != null) {
             tabRenderer.forget(id);
         }
