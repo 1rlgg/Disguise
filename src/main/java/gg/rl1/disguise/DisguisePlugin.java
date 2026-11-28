@@ -101,26 +101,25 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
 
     private List<String> diagnosticLines() {
         return new DisguiseDiagnostics(
-
-                        tabRenderer != null, spawnPackets != null,
-                        tabRenderer == null ? 0 : tabRenderer.pendingCount(),
-                        tabRenderer == null ? 0 : tabRenderer.appliedCount(),
-                        spawnPackets == null ? 0 : spawnPackets.size(),
-                        skins == null ? 0 : skins.pendingLookups(),
-                        tabRenderer == null ? 0 : tabRenderer.pendingRestorationCount(),
-                        tabRenderer == null ? 0 : tabRenderer.droppedCosmeticCount(),
-                        tabRenderer == null ? 0 : tabRenderer.displacedRestorationCount(),
-                        tabRenderer != null && tabRenderer.entityRefreshCircuitOpen(),
-                        tabRenderer == null ? 0 : tabRenderer.retryCount(),
-                        tabRenderer == null ? 0 : tabRenderer.exhaustedRetryCount(),
-                        tabRenderer == null ? 0 : tabRenderer.rejectedRetryCount(),
-                        skins == null ? 0 : skins.coolingDownSources(),
-                        tabRenderer == null ? 0 : tabRenderer.measuredFlushes(),
-                        tabRenderer == null ? 0 : tabRenderer.measuredPairs(),
-                        tabRenderer == null ? 0 : tabRenderer.averageFlushMicros(),
-                        tabRenderer == null ? 0 : tabRenderer.peakFlushMicros(),
-                        tabRenderer == null ? 0 : tabRenderer.deferredCount(),
-                        tabRenderer == null ? 0 : tabRenderer.deferredOverflowCount()).lines();
+                tabRenderer != null, spawnPackets != null,
+                tabRenderer == null ? 0 : tabRenderer.pendingCount(),
+                tabRenderer == null ? 0 : tabRenderer.appliedCount(),
+                spawnPackets == null ? 0 : spawnPackets.size(),
+                skins == null ? 0 : skins.pendingLookups(),
+                tabRenderer == null ? 0 : tabRenderer.pendingRestorationCount(),
+                tabRenderer == null ? 0 : tabRenderer.droppedCosmeticCount(),
+                tabRenderer == null ? 0 : tabRenderer.displacedRestorationCount(),
+                tabRenderer != null && tabRenderer.entityRefreshCircuitOpen(),
+                tabRenderer == null ? 0 : tabRenderer.retryCount(),
+                tabRenderer == null ? 0 : tabRenderer.exhaustedRetryCount(),
+                tabRenderer == null ? 0 : tabRenderer.rejectedRetryCount(),
+                skins == null ? 0 : skins.coolingDownSources(),
+                tabRenderer == null ? 0 : tabRenderer.measuredFlushes(),
+                tabRenderer == null ? 0 : tabRenderer.measuredPairs(),
+                tabRenderer == null ? 0 : tabRenderer.averageFlushMicros(),
+                tabRenderer == null ? 0 : tabRenderer.peakFlushMicros(),
+                tabRenderer == null ? 0 : tabRenderer.deferredCount(),
+                tabRenderer == null ? 0 : tabRenderer.deferredOverflowCount()).lines();
     }
 
     private Collection<UUID> onlineViewerIds() {
