@@ -1,5 +1,6 @@
 package gg.rl1.disguise.protocol.entity;
 
+import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
 import java.util.Collection;
 import java.util.Objects;
@@ -46,10 +47,13 @@ public final class EntityRefreshPolicy {
         Objects.requireNonNull(alias, "alias");
         Objects.requireNonNull(onlineSubjects, "onlineSubjects");
         for (UUID other : onlineSubjects) {
-            if (other == null || other.equals(subject) || other.equals(viewer)) continue;
-            gg.rl1.disguise.api.Disguise disguise =
-                    disguises.getDisguiseFor(viewer, other).orElse(null);
-            if (disguise != null && disguise.getName().equalsIgnoreCase(alias)) return true;
+            if (other == null || other.equals(subject) || other.equals(viewer)) {
+                continue;
+            }
+            Disguise disguise = disguises.getDisguiseFor(viewer, other).orElse(null);
+            if (disguise != null && disguise.getName().equalsIgnoreCase(alias)) {
+                return true;
+            }
         }
         return false;
     }
