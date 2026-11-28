@@ -39,12 +39,20 @@ public final class ObservableDisguiseService implements DisguiseService {
                                         Disguise before, Disguise after) {
         String oldName = before == null ? null : before.getName();
         String newName = after == null ? null : after.getName();
-        if (oldName == null && newName == null) return;
-        if (oldName != null && newName != null && oldName.equalsIgnoreCase(newName)) return;
+        if (oldName == null && newName == null) {
+            return;
+        }
+        if (oldName != null && oldName.equalsIgnoreCase(newName)) {
+            return;
+        }
         for (UUID other : delegate.subjectIds()) {
-            if (other.equals(changedSubject) || other.equals(viewer)) continue;
+            if (other.equals(changedSubject) || other.equals(viewer)) {
+                continue;
+            }
             Disguise active = delegate.getDisguiseFor(viewer, other).orElse(null);
-            if (active == null) continue;
+            if (active == null) {
+                continue;
+            }
             String name = active.getName();
             if ((oldName != null && name.equalsIgnoreCase(oldName))
                     || (newName != null && name.equalsIgnoreCase(newName))) {
