@@ -70,27 +70,35 @@ public final class EntityRefreshTransaction {
             tab.refresh();
             return false;
         }
+
         boolean changed;
         try {
             changed = world.refresh();
         } catch (InvocationTargetException | RuntimeException failure) {
-            boolean disabled = gate.recordFailure();
-            if (disabled) {
+            if (gate.recordFailure()) {
                 failure.addSuppressed(new EntityCircuitOpenedException());
             }
             try {
                 tab.refresh();
             } catch (InvocationTargetException | RuntimeException fallbackFailure) {
-                if (fallbackFailure != failure) failure.addSuppressed(fallbackFailure);
+                if (fallbackFailure != failure) {
+                    failure.addSuppressed(fallbackFailure);
+                }
             }
             throw failure;
         }
-        if (changed) gate.recordSuccess();
-        else tab.refresh();
+
+        if (changed) {
+            gate.recordSuccess();
+        } else {
+            tab.refresh();
+        }
         return changed;
     }
 
     public static final class EntityCircuitOpenedException extends RuntimeException {
-        public EntityCircuitOpenedException() { super("Experimental entity refresh circuit opened"); }
+        public EntityCircuitOpenedException() {
+            super("Experimental entity refresh circuit opened");
+        }
     }
 }
