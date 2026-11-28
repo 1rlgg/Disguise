@@ -38,4 +38,23 @@ public final class Disguise {
     public UUID getPlayerId() { return playerId; }
     public String getName() { return name; }
     public Optional<SkinProperty> getSkin() { return Optional.ofNullable(skin); }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Disguise)) {
+            return false;
+        }
+        Disguise disguise = (Disguise) other;
+        return playerId.equals(disguise.playerId)
+                && name.equals(disguise.name)
+                && Objects.equals(skin, disguise.skin);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(playerId, name, skin);
+    }
 }
