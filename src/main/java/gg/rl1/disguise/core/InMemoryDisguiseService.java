@@ -2,13 +2,16 @@ package gg.rl1.disguise.core;
 
 import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.HashSet;
-import java.util.Collections;
 import java.util.UUID;
 
 public final class InMemoryDisguiseService implements DisguiseService, DisguiseSubjectCatalog {
@@ -16,22 +19,25 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
     private final Map<UUID, Map<UUID, Disguise>> perViewer = new HashMap<UUID, Map<UUID, Disguise>>();
     private Set<UUID> cachedSubjectIds;
     private final Map<UUID, Map<UUID, Disguise>> effectiveSnapshots =
-            new java.util.LinkedHashMap<UUID, Map<UUID, Disguise>>(16, 0.75f, true);
+            new LinkedHashMap<UUID, Map<UUID, Disguise>>(16, 0.75f, true);
     private static final int SNAPSHOT_LIMIT = 256;
     private final Map<UUID, Map<UUID, Disguise>> packetSnapshots = new HashMap<>();
 
-    @Override public synchronized void setDisguise(Disguise disguise) {
+    @Override
+    public synchronized void setDisguise(Disguise disguise) {
         Objects.requireNonNull(disguise, "disguise");
         if (global.put(disguise.getPlayerId(), disguise) == null) cachedSubjectIds = null;
         effectiveSnapshots.clear();
         packetSnapshots.clear();
     }
 
-    @Override public synchronized Optional<Disguise> getDisguise(UUID playerId) {
+    @Override
+    public synchronized Optional<Disguise> getDisguise(UUID playerId) {
         return Optional.ofNullable(global.get(Objects.requireNonNull(playerId, "playerId")));
     }
 
-    @Override public synchronized boolean removeDisguise(UUID playerId) {
+    @Override
+    public synchronized boolean removeDisguise(UUID playerId) {
         boolean removed = global.remove(Objects.requireNonNull(playerId, "playerId")) != null;
         if (removed) {
             cachedSubjectIds = null;
@@ -41,17 +47,20 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         return removed;
     }
 
-    @Override public synchronized boolean hasAnySubjects() {
+    @Override
+    public synchronized boolean hasAnySubjects() {
         return !global.isEmpty() || !perViewer.isEmpty();
     }
 
-    @Override public synchronized boolean hasAnySubjectsFor(UUID viewerId) {
+    @Override
+    public synchronized boolean hasAnySubjectsFor(UUID viewerId) {
         Objects.requireNonNull(viewerId, "viewerId");
         Map<UUID, Disguise> overrides = perViewer.get(viewerId);
         return !global.isEmpty() || (overrides != null && !overrides.isEmpty());
     }
 
-    @Override public synchronized Set<UUID> subjectIds() {
+    @Override
+    public synchronized Set<UUID> subjectIds() {
         if (cachedSubjectIds == null) {
             Set<UUID> ids = new HashSet<UUID>(global.keySet());
             for (Map<UUID, Disguise> overrides : perViewer.values()) {
@@ -74,7 +83,7 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         Map<UUID, Disguise> snapshot = Collections.unmodifiableMap(effective);
         effectiveSnapshots.put(viewerId, snapshot);
         if (effectiveSnapshots.size() > SNAPSHOT_LIMIT) {
-            java.util.Iterator<UUID> oldest = effectiveSnapshots.keySet().iterator();
+            Iterator<UUID> oldest = effectiveSnapshots.keySet().iterator();
             UUID evicted = oldest.next();
             oldest.remove();
             packetSnapshots.remove(evicted);
@@ -90,21 +99,22 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         Set<String> seen = new HashSet<>();
         Set<String> collisions = new HashSet<>();
         for (Disguise disguise : effective.values()) {
-            String alias = disguise.getName().toLowerCase(java.util.Locale.ROOT);
+            String alias = disguise.getName().toLowerCase(Locale.ROOT);
             if (!seen.add(alias)) collisions.add(alias);
         }
         Map<UUID, Disguise> safe = effective;
         if (!collisions.isEmpty()) {
             Map<UUID, Disguise> filtered = new HashMap<>(effective);
             filtered.values().removeIf(disguise ->
-                    collisions.contains(disguise.getName().toLowerCase(java.util.Locale.ROOT)));
+                    collisions.contains(disguise.getName().toLowerCase(Locale.ROOT)));
             safe = Collections.unmodifiableMap(filtered);
         }
         packetSnapshots.put(viewerId, safe);
         return safe;
     }
 
-    @Override public synchronized void clear() {
+    @Override
+    public synchronized void clear() {
         global.clear();
         perViewer.clear();
         effectiveSnapshots.clear();
@@ -112,7 +122,8 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         cachedSubjectIds = null;
     }
 
-    @Override public synchronized void setDisguiseFor(UUID viewerId, Disguise disguise) {
+    @Override
+    public synchronized void setDisguiseFor(UUID viewerId, Disguise disguise) {
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(disguise, "disguise");
         Map<UUID, Disguise> overrides = perViewer.get(viewerId);
@@ -125,7 +136,8 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         packetSnapshots.remove(viewerId);
     }
 
-    @Override public synchronized Optional<Disguise> getDisguiseFor(UUID viewerId, UUID playerId) {
+    @Override
+    public synchronized Optional<Disguise> getDisguiseFor(UUID viewerId, UUID playerId) {
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(playerId, "playerId");
         Map<UUID, Disguise> overrides = perViewer.get(viewerId);
@@ -134,14 +146,16 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         return Optional.ofNullable(global.get(playerId));
     }
 
-    @Override public synchronized Optional<Disguise> getViewerOverride(UUID viewerId, UUID playerId) {
+    @Override
+    public synchronized Optional<Disguise> getViewerOverride(UUID viewerId, UUID playerId) {
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(playerId, "playerId");
         Map<UUID, Disguise> overrides = perViewer.get(viewerId);
         return Optional.ofNullable(overrides == null ? null : overrides.get(playerId));
     }
 
-    @Override public synchronized boolean removeDisguiseFor(UUID viewerId, UUID playerId) {
+    @Override
+    public synchronized boolean removeDisguiseFor(UUID viewerId, UUID playerId) {
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(playerId, "playerId");
         Map<UUID, Disguise> overrides = perViewer.get(viewerId);
@@ -156,11 +170,12 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         return removed;
     }
 
-    @Override public synchronized void clearPlayer(UUID playerId) {
+    @Override
+    public synchronized void clearPlayer(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
         boolean changed = global.remove(playerId) != null;
         changed |= perViewer.remove(playerId) != null;
-        java.util.Iterator<Map<UUID, Disguise>> iterator = perViewer.values().iterator();
+        Iterator<Map<UUID, Disguise>> iterator = perViewer.values().iterator();
         while (iterator.hasNext()) {
             Map<UUID, Disguise> overrides = iterator.next();
             changed |= overrides.remove(playerId) != null;
@@ -171,7 +186,7 @@ public final class InMemoryDisguiseService implements DisguiseService, DisguiseS
         if (changed) {
             cachedSubjectIds = null;
             effectiveSnapshots.clear();
-        packetSnapshots.clear();
+            packetSnapshots.clear();
         }
     }
 }
