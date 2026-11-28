@@ -26,7 +26,11 @@ public final class InMemoryDisguiseService implements DisguiseService {
     @Override
     public synchronized void setDisguise(Disguise disguise) {
         Objects.requireNonNull(disguise, "disguise");
-        if (global.put(disguise.getPlayerId(), disguise) == null) {
+        UUID playerId = disguise.getPlayerId();
+        if (global.get(playerId) == disguise) {
+            return;
+        }
+        if (global.put(playerId, disguise) == null) {
             cachedSubjectIds = null;
         }
         invalidateAllSnapshots();
@@ -152,7 +156,11 @@ public final class InMemoryDisguiseService implements DisguiseService {
         Objects.requireNonNull(disguise, "disguise");
         Map<UUID, Disguise> overrides = perViewer.computeIfAbsent(viewerId,
                 ignored -> new HashMap<UUID, Disguise>());
-        if (overrides.put(disguise.getPlayerId(), disguise) == null) {
+        UUID playerId = disguise.getPlayerId();
+        if (overrides.get(playerId) == disguise) {
+            return;
+        }
+        if (overrides.put(playerId, disguise) == null) {
             cachedSubjectIds = null;
         }
         invalidateViewerSnapshot(viewerId);
