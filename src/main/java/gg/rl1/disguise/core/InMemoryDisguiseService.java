@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-public final class InMemoryDisguiseService implements DisguiseService, DisguiseSubjectCatalog {
+public final class InMemoryDisguiseService implements DisguiseService {
     private final Map<UUID, Disguise> global = new HashMap<UUID, Disguise>();
     private final Map<UUID, Map<UUID, Disguise>> perViewer = new HashMap<UUID, Map<UUID, Disguise>>();
     private Set<UUID> cachedSubjectIds;
