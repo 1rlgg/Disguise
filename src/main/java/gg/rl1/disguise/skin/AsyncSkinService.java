@@ -49,7 +49,6 @@ public final class AsyncSkinService implements AutoCloseable {
     public CompletableFuture<SkinProperty> lookup(UUID id) {
         Objects.requireNonNull(id, "id");
         CompletableFuture<SkinProperty> shared;
-        boolean submit = false;
         synchronized (this) {
             if (closed) {
                 return failed(new IllegalStateException("Skin service is closed"));
@@ -59,28 +58,25 @@ public final class AsyncSkinService implements AutoCloseable {
                 return CompletableFuture.completedFuture(cached.get());
             }
             shared = inFlight.get(id);
-            if (shared == null) {
-                if (failures.blocked(id)) {
-                    return failed(new IllegalStateException("Skin lookup temporarily unavailable; retry shortly"));
-                }
-                shared = new CompletableFuture<SkinProperty>();
-                inFlight.put(id, shared);
-                submit = true;
+            if (shared != null) {
+                return shared.thenApply(value -> value);
             }
+            if (failures.blocked(id)) {
+                return failed(new IllegalStateException("Skin lookup temporarily unavailable; retry shortly"));
+            }
+            shared = new CompletableFuture<SkinProperty>();
+            inFlight.put(id, shared);
         }
 
-        if (submit) {
-            final CompletableFuture<SkinProperty> taskFuture = shared;
-            try {
-                executor.execute(() -> resolve(id, taskFuture));
-            } catch (RejectedExecutionException ex) {
-                synchronized (this) {
-                    inFlight.remove(id, taskFuture);
-                }
-                taskFuture.completeExceptionally(ex);
+        final CompletableFuture<SkinProperty> taskFuture = shared;
+        try {
+            executor.execute(() -> resolve(id, taskFuture));
+        } catch (RejectedExecutionException ex) {
+            synchronized (this) {
+                inFlight.remove(id, taskFuture);
             }
+            taskFuture.completeExceptionally(ex);
         }
-
         return shared.thenApply(value -> value);
     }
 

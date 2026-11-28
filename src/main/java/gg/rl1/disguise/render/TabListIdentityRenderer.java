@@ -223,6 +223,11 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         }
     }
 
+    private static boolean canRefresh(Player viewer, Player subject) {
+        return viewer != null && subject != null && viewer.isOnline() && subject.isOnline()
+                && !viewer.equals(subject) && viewer.canSee(subject);
+    }
+
     private void processRefresh(RefreshQueue.Pair pair) {
         boolean manualRestore = manualRestores.remove(pair);
         if (retries.suppressed(pair)) {
@@ -231,8 +236,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
         Player viewer = Bukkit.getPlayer(pair.getViewer());
         Player subject = Bukkit.getPlayer(pair.getSubject());
-        if (viewer == null || subject == null || !viewer.isOnline() || !subject.isOnline()
-                || viewer.equals(subject) || !viewer.canSee(subject)) {
+        if (!canRefresh(viewer, subject)) {
             retries.succeeded(pair);
             return;
         }
@@ -320,8 +324,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
                 remaining, pending.pendingRestorationSnapshot())) {
             Player viewer = Bukkit.getPlayer(pair.getViewer());
             Player subject = Bukkit.getPlayer(pair.getSubject());
-            if (viewer == null || subject == null || !viewer.isOnline() || !subject.isOnline()
-                    || viewer.equals(subject) || !viewer.canSee(subject)) {
+            if (!canRefresh(viewer, subject)) {
                 unavailable++;
                 continue;
             }

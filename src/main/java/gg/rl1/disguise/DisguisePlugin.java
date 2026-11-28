@@ -144,14 +144,18 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         }
     }
 
+    private void cancelResync(UUID playerId) {
+        BukkitTask task = resyncTasks.remove(playerId);
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
     private void scheduleResync(UUID playerId) {
         if (tabRenderer == null) {
             return;
         }
-        BukkitTask previous = resyncTasks.remove(playerId);
-        if (previous != null) {
-            previous.cancel();
-        }
+        cancelResync(playerId);
         BukkitTask task = Bukkit.getScheduler().runTaskLater(this, () -> {
             resyncTasks.remove(playerId);
             if (tabRenderer == null || refreshPlanner == null || !isEnabled()) {
@@ -175,15 +179,18 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         onlineViewers.add(id);
         scheduleResync(id);
     }
+    private void resyncAfterPositionChange(UUID playerId) {
+        invalidateSpawns(playerId);
+        scheduleResync(playerId);
+    }
+
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        invalidateSpawns(event.getPlayer().getUniqueId());
-        scheduleResync(event.getPlayer().getUniqueId());
+        resyncAfterPositionChange(event.getPlayer().getUniqueId());
     }
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
-        invalidateSpawns(event.getPlayer().getUniqueId());
-        scheduleResync(event.getPlayer().getUniqueId());
+        resyncAfterPositionChange(event.getPlayer().getUniqueId());
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
@@ -207,10 +214,7 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         onlineViewers.remove(id);
-        BukkitTask pendingResync = resyncTasks.remove(id);
-        if (pendingResync != null) {
-            pendingResync.cancel();
-        }
+        cancelResync(id);
         if (skinCommands != null) {
             skinCommands.forgetPlayer(id);
         }
