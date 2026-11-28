@@ -52,11 +52,11 @@ public final class SkinCache {
         entries.put(id, new Entry(skin, now));
         if (entries.size() > maxEntries) {
             entries.entrySet().removeIf(entry -> now - entry.getValue().storedAt >= ttlNanos);
-        }
-        while (entries.size() > maxEntries) {
-            Iterator<UUID> oldest = entries.keySet().iterator();
-            oldest.next();
-            oldest.remove();
+            while (entries.size() > maxEntries) {
+                Iterator<UUID> oldest = entries.keySet().iterator();
+                oldest.next();
+                oldest.remove();
+            }
         }
     }
 

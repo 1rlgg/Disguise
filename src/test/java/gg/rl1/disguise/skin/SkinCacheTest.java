@@ -23,6 +23,17 @@ public class SkinCacheTest {
         assertEquals(2, cache.size());
     }
 
+    @Test public void updatingAnEntryDoesNotEvictOtherCachedSkins() {
+        SkinCache cache = new SkinCache(2, 100);
+        UUID first = UUID.randomUUID(), second = UUID.randomUUID();
+        cache.put(first, sample());
+        cache.put(second, sample());
+        cache.put(first, sample());
+        assertTrue(cache.get(first).isPresent());
+        assertTrue(cache.get(second).isPresent());
+        assertEquals(2, cache.size());
+    }
+
     @Test public void expiresEntries() {
         AtomicLong now = new AtomicLong(0);
         SkinCache cache = new SkinCache(1, 10, now::get);
