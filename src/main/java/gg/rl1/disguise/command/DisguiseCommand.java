@@ -124,7 +124,6 @@ public final class DisguiseCommand implements CommandExecutor {
     }
 
     private boolean viewerAlias(CommandSender sender, String label, String[] args) {
-            || args[0].equalsIgnoreCase("unview") || args[0].equalsIgnoreCase("viewstatus"))) {
         String action = args[0].toLowerCase(Locale.ROOT);
         if (action.equals("view") && args.length != 4) {
             usage(sender, label);
