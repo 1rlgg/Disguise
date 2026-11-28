@@ -211,29 +211,29 @@ public final class DisguiseCommand implements CommandExecutor {
     }
 
     private boolean setSkin(CommandSender sender, String[] args) {
-        return applySkin(sender, args, false);
+        if (!skinLookupAvailable(sender)) return true;
+        Player target = find(sender, args[1]);
+        if (target == null) return true;
+        UUID source = skinSource(sender, args[2]);
+        if (source != null) skins.apply(sender, target, source);
+        return true;
     }
 
     private boolean setViewerSkin(CommandSender sender, String[] args) {
-        return applySkin(sender, args, true);
+        if (!skinLookupAvailable(sender)) return true;
+        Player viewer = find(sender, args[1]);
+        if (viewer == null) return true;
+        Player target = find(sender, args[2]);
+        if (target == null) return true;
+        UUID source = skinSource(sender, args[3]);
+        if (source != null) skins.applyForViewer(sender, viewer, target, source);
+        return true;
     }
 
-    private boolean applySkin(CommandSender sender, String[] args, boolean viewerSpecific) {
-        if (skins == null) {
-            sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
-            return true;
-        }
-        Player viewer = viewerSpecific ? find(sender, args[1]) : null;
-        Player target = find(sender, args[viewerSpecific ? 2 : 1]);
-        UUID source = skinSource(sender, args[viewerSpecific ? 3 : 2]);
-        if (target != null && source != null && (!viewerSpecific || viewer != null)) {
-            if (viewerSpecific) {
-                skins.applyForViewer(sender, viewer, target, source);
-            } else {
-                skins.apply(sender, target, source);
-            }
-        }
-        return true;
+    private boolean skinLookupAvailable(CommandSender sender) {
+        if (skins != null) return true;
+        sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
+        return false;
     }
 
     private boolean setAlias(CommandSender sender, String[] args) {
