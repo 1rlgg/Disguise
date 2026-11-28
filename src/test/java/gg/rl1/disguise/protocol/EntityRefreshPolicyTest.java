@@ -7,15 +7,15 @@ import static org.junit.Assert.*;
 
 public class EntityRefreshPolicyTest {
     @Test public void permitsOnlySafeAndTrackedPlayers() {
-        assertTrue(EntityRefreshPolicy.permitted(true, true, true, false, false, false, true, true));
-        assertFalse(EntityRefreshPolicy.permitted(false, true, true, false, false, false, true, true));
-        assertFalse(EntityRefreshPolicy.permitted(true, false, true, false, false, false, true, true));
-        assertFalse(EntityRefreshPolicy.permitted(true, true, false, false, false, false, true, true));
-        assertFalse(EntityRefreshPolicy.permitted(true, true, true, true, false, false, true, true));
-        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, true, false, true, true));
-        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, false, true, true, true));
-        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, false, false, false, true));
-        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, false, false, true, false));
+        assertTrue(EntityRefreshPolicy.permitted(true, true, true, false, false, false, false, true, true));
+        assertFalse(EntityRefreshPolicy.permitted(false, true, true, false, false, false, false, true, true));
+        assertFalse(EntityRefreshPolicy.permitted(true, false, true, false, false, false, false, true, true));
+        assertFalse(EntityRefreshPolicy.permitted(true, true, false, false, false, false, false, true, true));
+        assertFalse(EntityRefreshPolicy.permitted(true, true, true, true, false, false, false, true, true));
+        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, true, false, false, true, true));
+        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, false, true, false, true, true));
+        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, false, false, false, false, true));
+        assertFalse(EntityRefreshPolicy.permitted(true, true, true, false, false, false, false, true, false));
     }
 
     @Test public void neverManuallyRespawnsSpectatorPlayers() {

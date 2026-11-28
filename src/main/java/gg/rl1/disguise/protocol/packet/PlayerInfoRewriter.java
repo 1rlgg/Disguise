@@ -92,16 +92,6 @@ public final class PlayerInfoRewriter {
         return counts;
     }
 
-    public static boolean mayRewrite(boolean packetCancelled, boolean addPlayerAction,
-                                     boolean hasEntries) {
-        return mayRewrite(packetCancelled, addPlayerAction, false, hasEntries);
-    }
-
-    public static boolean mayRewrite(boolean packetCancelled, boolean addPlayerAction,
-                                     boolean updateDisplayNameAction, boolean hasEntries) {
-        return !packetCancelled && (addPlayerAction || updateDisplayNameAction) && hasEntries;
-    }
-
     public static boolean mayRewrite(UUID viewer, UUID subject) {
         Objects.requireNonNull(viewer, "viewer");
         Objects.requireNonNull(subject, "subject");

@@ -7,7 +7,7 @@ import static org.junit.Assert.*;
 
 public class ScoreboardNameplatePolicyTest {
     @Test public void avoidsReplayingEntitiesControlledByAnotherTeam() {
-        assertFalse(EntityRefreshPolicy.mayRefreshEntity(true));
+        assertFalse(EntityRefreshPolicy.mayRefreshEntity(true, false, false));
     }
 
     @Test public void rejectsAliasTeamOwnershipOrExistingOnlinePlayer() {
@@ -17,6 +17,6 @@ public class ScoreboardNameplatePolicyTest {
     }
 
     @Test public void permitsUnmanagedPlayerNameEntries() {
-        assertTrue(EntityRefreshPolicy.mayRefreshEntity(false));
+        assertTrue(EntityRefreshPolicy.mayRefreshEntity(false, false, false));
     }
 }
