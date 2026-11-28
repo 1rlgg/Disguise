@@ -84,35 +84,21 @@ public final class MojangSkinSource implements SkinSource {
 
     public static Optional<UUID> parse(String input) {
         Objects.requireNonNull(input, "input");
-        if (input.length() != 32 && input.length() != 36) {
-            return Optional.empty();
-        }
-
-        String hex = input;
         if (input.length() == 36) {
             if (input.charAt(8) != '-' || input.charAt(13) != '-'
                     || input.charAt(18) != '-' || input.charAt(23) != '-') {
                 return Optional.empty();
             }
-            hex = input.replace("-", "");
-        }
-        if (hex.length() != 32) {
-            return Optional.empty();
-        }
-        for (int i = 0; i < hex.length(); i++) {
-            char c = hex.charAt(i);
-            boolean digit = c >= '0' && c <= '9';
-            boolean lowerHex = c >= 'a' && c <= 'f';
-            boolean upperHex = c >= 'A' && c <= 'F';
-            if (!digit && !lowerHex && !upperHex) {
-                return Optional.empty();
-            }
+            input = input.replace("-", "");
         }
 
-        String normalized = hex.substring(0, 8) + "-" + hex.substring(8, 12) + "-"
-                + hex.substring(12, 16) + "-" + hex.substring(16, 20) + "-"
-                + hex.substring(20);
-        return Optional.of(UUID.fromString(normalized));
+        if (!input.matches("[0-9a-fA-F]{32}")) {
+            return Optional.empty();
+        }
+        String uuid = input.substring(0, 8) + "-" + input.substring(8, 12) + "-"
+                + input.substring(12, 16) + "-" + input.substring(16, 20) + "-"
+                + input.substring(20);
+        return Optional.of(UUID.fromString(uuid));
     }
 
     private static boolean isString(JsonElement value) {

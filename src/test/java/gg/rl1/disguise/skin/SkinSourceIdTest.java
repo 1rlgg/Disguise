@@ -24,4 +24,10 @@ public class SkinSourceIdTest {
         assertFalse(MojangSkinSource.parse("0000000-00000-0000-0000-000000000000").isPresent());
         assertFalse(MojangSkinSource.parse("00000000-0000-0000-0000-000000000000-").isPresent());
     }
+    @Test public void rejectsNonAsciiDigitsAndExtraPunctuation() {
+        assertFalse(MojangSkinSource.parse("000000000000000000000000000000０0").isPresent());
+        assertFalse(MojangSkinSource.parse("00000000_0000_0000_0000_000000000000").isPresent());
+        assertFalse(MojangSkinSource.parse("00000000-0000-0000-0000-00000000000-").isPresent());
+    }
+
 }
