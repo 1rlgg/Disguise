@@ -1,41 +1,39 @@
 package gg.rl1.disguise;
 
-import gg.rl1.disguise.api.Disguise;
-import gg.rl1.disguise.command.DisguiseDiagnostics;
-
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import gg.rl1.disguise.api.DisguiseService;
 import gg.rl1.disguise.command.DisguiseCommand;
+import gg.rl1.disguise.command.DisguiseDiagnostics;
 import gg.rl1.disguise.command.SkinCommandHandler;
 import gg.rl1.disguise.core.InMemoryDisguiseService;
 import gg.rl1.disguise.core.ObservableDisguiseService;
+import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
 import gg.rl1.disguise.protocol.LegacyEntityRefresh;
 import gg.rl1.disguise.protocol.packet.PlayerInfoPacketListener;
 import gg.rl1.disguise.protocol.packet.PlayerInfoRewriter;
 import gg.rl1.disguise.protocol.packet.PlayerInfoTabRefresh;
 import gg.rl1.disguise.protocol.spawn.SpawnPacketObserver;
 import gg.rl1.disguise.protocol.spawn.TrackedSpawnPackets;
-import java.util.function.Consumer;
 import gg.rl1.disguise.render.identity.IdentityTransition;
 import gg.rl1.disguise.render.RefreshQueue;
 import gg.rl1.disguise.render.RefreshTargetPlanner;
 import gg.rl1.disguise.render.TabListIdentityRenderer;
 import gg.rl1.disguise.skin.AsyncSkinService;
-import gg.rl1.disguise.skin.MojangSkinSource;
 import gg.rl1.disguise.skin.cache.SkinCache;
+import gg.rl1.disguise.skin.MojangSkinSource;
 import java.util.Collection;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -57,7 +55,8 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
     private final Map<UUID, BukkitTask> resyncTasks = new HashMap<UUID, BukkitTask>();
     private final Set<UUID> onlineViewers = new LinkedHashSet<UUID>();
 
-    @Override public void onEnable() {
+    @Override
+    public void onEnable() {
         saveDefaultConfig();
         registry = new InMemoryDisguiseService();
         onlineViewers.clear();
@@ -90,7 +89,7 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
                 new SkinCache(512, TimeUnit.MINUTES.toNanos(30)), 2, 128);
         skinCommands = new SkinCommandHandler(this, disguises, skins);
         getCommand("disguise").setExecutor(new DisguiseCommand(disguises,
-                skinCommands, () -> new gg.rl1.disguise.command.DisguiseDiagnostics(
+                skinCommands, () -> new DisguiseDiagnostics(
                         tabRenderer != null, spawnPackets != null,
                         tabRenderer == null ? 0 : tabRenderer.pendingCount(),
                         tabRenderer == null ? 0 : tabRenderer.appliedCount(),
@@ -185,7 +184,8 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         if (spawnPackets != null) spawnPackets.forget(id);
     }
 
-    @Override public void onDisable() {
+    @Override
+    public void onDisable() {
         for (BukkitTask task : resyncTasks.values()) task.cancel();
         resyncTasks.clear();
         onlineViewers.clear();
