@@ -53,6 +53,18 @@ public class RestorationReconcilerTest {
     public void rejectUnboundedInvalidScan() {
         new RestorationReconciler().scan(Collections.emptyList(), pair -> true, 0);
     }
+    @Test public void wrapAroundWorksForLinkedHashSet() {
+        RestorationReconciler scanner = new RestorationReconciler();
+        List<RefreshQueue.Pair> ordered = Arrays.asList(pair(), pair(), pair(), pair());
+        java.util.LinkedHashSet<RefreshQueue.Pair> entries =
+                new java.util.LinkedHashSet<RefreshQueue.Pair>(ordered);
+        assertEquals(ordered.subList(0, 3), scanner.scan(entries, p -> true, 3));
+        assertEquals(Arrays.asList(ordered.get(3), ordered.get(0), ordered.get(1)),
+                scanner.scan(entries, p -> true, 3));
+        assertEquals(Arrays.asList(ordered.get(2), ordered.get(3), ordered.get(0)),
+                scanner.scan(entries, p -> true, 3));
+    }
+
     @Test public void scansNonRandomAccessCollectionsWithoutCopyingThem() {
         RestorationReconciler scanner = new RestorationReconciler();
         List<RefreshQueue.Pair> source = Arrays.asList(pair(), pair(), pair());

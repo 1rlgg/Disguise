@@ -46,21 +46,20 @@ public final class RestorationReconciler {
         List<RefreshQueue.Pair> restore = new ArrayList<RefreshQueue.Pair>();
 
         // Avoid copying the entire collection when only a few entries are checked.
-        List<RefreshQueue.Pair> indexed = applied instanceof List && applied instanceof RandomAccess
-                ? (List<RefreshQueue.Pair>) applied : null;
-        Iterator<RefreshQueue.Pair> iterator = indexed == null ? applied.iterator() : null;
-        if (iterator != null) {
-            for (int i = 0; i < from; i++) iterator.next();
-        }
-        for (int i = 0; i < count; i++) {
-            RefreshQueue.Pair pair;
-            if (indexed != null) {
-                pair = indexed.get((from + i) % size);
-            } else {
-                if (!iterator.hasNext()) iterator = applied.iterator();
-                pair = iterator.next();
+        if (applied instanceof List && applied instanceof RandomAccess) {
+            List<RefreshQueue.Pair> indexed = (List<RefreshQueue.Pair>) applied;
+            for (int i = 0; i < count; i++) {
+                RefreshQueue.Pair pair = indexed.get((from + i) % size);
+                if (needsRestore.test(pair)) restore.add(pair);
             }
-            if (needsRestore.test(pair)) restore.add(pair);
+        } else {
+            Iterator<RefreshQueue.Pair> iterator = applied.iterator();
+            for (int i = 0; i < from; i++) iterator.next();
+            for (int i = 0; i < count; i++) {
+                if (!iterator.hasNext()) iterator = applied.iterator();
+                RefreshQueue.Pair pair = iterator.next();
+                if (needsRestore.test(pair)) restore.add(pair);
+            }
         }
         offset = (from + count) % size;
         return restore;
