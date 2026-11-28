@@ -119,4 +119,51 @@ public class SkinRequestTrackerTest {
         assertTrue(callback.isCancelled());
         assertEquals(0, tracker.size());
     }
+
+    @Test public void cancellingOldCallbackCanStartReplacementRequest() {
+        SkinRequestTracker tracker = new SkinRequestTracker(1);
+        UUID subject = UUID.randomUUID();
+        long oldToken = tracker.begin(null, subject);
+        java.util.concurrent.CompletableFuture<Void> old = new java.util.concurrent.CompletableFuture<>();
+        final long[] replacement = {0L};
+        old.whenComplete((value, error) -> replacement[0] = tracker.begin(null, subject));
+        tracker.attach(null, subject, oldToken, old);
+
+        long current = tracker.begin(null, subject);
+        assertTrue(old.isCancelled());
+        assertFalse(tracker.isCurrent(null, subject, current));
+        assertTrue(tracker.isCurrent(null, subject, replacement[0]));
+        assertEquals(1, tracker.size());
+    }
+
+    @Test public void forgettingOnePlayerAllowsCancellationCallbacksToModifyOtherRequests() {
+        SkinRequestTracker tracker = new SkinRequestTracker(3);
+        UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID(), another = UUID.randomUUID();
+        long first = tracker.begin(viewer, subject);
+        long second = tracker.begin(null, another);
+        java.util.concurrent.CompletableFuture<Void> old = new java.util.concurrent.CompletableFuture<>();
+        old.whenComplete((value, error) -> tracker.cancel(null, another));
+        tracker.attach(viewer, subject, first, old);
+
+        tracker.forgetPlayer(viewer);
+        assertTrue(old.isCancelled());
+        assertFalse(tracker.isCurrent(null, another, second));
+        assertEquals(0, tracker.size());
+    }
+
+    @Test public void resetCanBeReenteredFromCancelledCallbacks() {
+        SkinRequestTracker tracker = new SkinRequestTracker(1);
+        UUID subject = UUID.randomUUID();
+        long oldToken = tracker.begin(null, subject);
+        java.util.concurrent.CompletableFuture<Void> old = new java.util.concurrent.CompletableFuture<>();
+        final long[] fresh = {0L};
+        old.whenComplete((value, error) -> fresh[0] = tracker.begin(null, subject));
+        tracker.attach(null, subject, oldToken, old);
+
+        tracker.clear();
+        assertTrue(old.isCancelled());
+        assertEquals(1, tracker.size());
+        assertTrue(tracker.isCurrent(null, subject, fresh[0]));
+    }
+
 }
