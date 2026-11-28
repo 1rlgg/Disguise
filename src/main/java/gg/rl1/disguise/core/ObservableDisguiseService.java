@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -73,6 +74,21 @@ public final class ObservableDisguiseService implements DisguiseService {
             Disguise after = delegate.getDisguiseFor(viewer, subject).orElse(null);
             notifyChange(viewer, subject, before, after);
         }
+    }
+
+    @Override
+    public Set<UUID> subjectIds() {
+        return delegate.subjectIds();
+    }
+
+    @Override
+    public boolean hasAnySubjects() {
+        return delegate.hasAnySubjects();
+    }
+
+    @Override
+    public boolean hasAnySubjectsFor(UUID viewerId) {
+        return delegate.hasAnySubjectsFor(viewerId);
     }
 
     @Override public void setDisguise(Disguise disguise) {
