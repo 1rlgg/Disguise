@@ -150,11 +150,8 @@ public final class InMemoryDisguiseService implements DisguiseService {
     public synchronized void setDisguiseFor(UUID viewerId, Disguise disguise) {
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(disguise, "disguise");
-        Map<UUID, Disguise> overrides = perViewer.get(viewerId);
-        if (overrides == null) {
-            overrides = new HashMap<UUID, Disguise>();
-            perViewer.put(viewerId, overrides);
-        }
+        Map<UUID, Disguise> overrides = perViewer.computeIfAbsent(viewerId,
+                ignored -> new HashMap<UUID, Disguise>());
         if (overrides.put(disguise.getPlayerId(), disguise) == null) {
             cachedSubjectIds = null;
         }

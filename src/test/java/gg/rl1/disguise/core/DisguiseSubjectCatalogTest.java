@@ -36,6 +36,16 @@ public class DisguiseSubjectCatalogTest {
         assertFalse(registry.hasAnySubjects());
     }
 
+    @Test public void replacingViewerOverrideKeepsSubjectSnapshot() {
+        InMemoryDisguiseService registry = new InMemoryDisguiseService();
+        UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID();
+        registry.setDisguiseFor(viewer, new Disguise(subject, "FirstAlias"));
+        Set<UUID> subjects = registry.subjectIds();
+        registry.setDisguiseFor(viewer, new Disguise(subject, "SecondAlias"));
+        assertSame(subjects, registry.subjectIds());
+        assertEquals("SecondAlias", registry.getViewerOverride(viewer, subject).get().getName());
+    }
+
     @Test public void viewerFastPathIgnoresOverridesOwnedByOtherViewers() {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID viewer = UUID.randomUUID(), otherViewer = UUID.randomUUID(), subject = UUID.randomUUID();
