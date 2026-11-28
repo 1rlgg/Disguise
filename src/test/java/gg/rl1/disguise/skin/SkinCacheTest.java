@@ -24,7 +24,8 @@ public class SkinCacheTest {
     }
 
     @Test public void updatingAnEntryDoesNotEvictOtherCachedSkins() {
-        SkinCache cache = new SkinCache(2, 100);
+        AtomicLong now = new AtomicLong(0);
+        SkinCache cache = new SkinCache(2, 100, now::get);
         UUID first = UUID.randomUUID(), second = UUID.randomUUID();
         cache.put(first, sample());
         cache.put(second, sample());
