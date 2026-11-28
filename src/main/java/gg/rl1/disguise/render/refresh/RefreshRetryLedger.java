@@ -1,13 +1,12 @@
 package gg.rl1.disguise.render.refresh;
 
 import gg.rl1.disguise.render.RefreshQueue;
-
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Map;
 import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 public final class RefreshRetryLedger {
@@ -20,26 +19,24 @@ public final class RefreshRetryLedger {
             new HashMap<RefreshQueue.Pair, Integer>();
 
     public RefreshRetryLedger(int maxRetries, int capacity) {
-        if (maxRetries < 0 || capacity < 1) throw new IllegalArgumentException("Invalid retry limits");
+        if (maxRetries < 0 || capacity < 1) {
+            throw new IllegalArgumentException("Invalid retry limits");
+        }
         this.maxRetries = maxRetries;
         this.capacity = capacity;
     }
 
     public boolean shouldRetry(RefreshQueue.Pair pair) {
         Objects.requireNonNull(pair, "pair");
-        if (terminal.contains(pair)) return false;
+        if (terminal.contains(pair)) {
+            return false;
+        }
         Integer prior = failures.get(pair);
         int previous = prior == null ? 0 : prior;
         if (previous >= maxRetries) {
             failures.remove(pair);
             exhausted++;
-
-            if (terminal.size() >= capacity) {
-                java.util.Iterator<RefreshQueue.Pair> it = terminal.iterator();
-                it.next();
-                it.remove();
-            }
-            terminal.add(pair);
+            rememberExhausted(pair);
             return false;
         }
         if (prior == null && failures.size() >= capacity) {
@@ -48,6 +45,15 @@ public final class RefreshRetryLedger {
         }
         failures.put(pair, previous + 1);
         return true;
+    }
+
+    private void rememberExhausted(RefreshQueue.Pair pair) {
+        if (terminal.size() >= capacity) {
+            Iterator<RefreshQueue.Pair> oldest = terminal.iterator();
+            oldest.next();
+            oldest.remove();
+        }
+        terminal.add(pair);
     }
 
     public void succeeded(RefreshQueue.Pair pair) {
