@@ -86,15 +86,21 @@ public final class AsyncSkinService implements AutoCloseable {
 
     private void resolve(UUID id, CompletableFuture<SkinProperty> shared) {
         synchronized (this) {
-            if (closed || inFlight.get(id) != shared) return;
+            if (closed || inFlight.get(id) != shared) {
+                return;
+            }
         }
         SkinProperty skin = null;
         Throwable failure = null;
         try {
             skin = source.load(id);
-            if (skin == null || !skin.isSigned()) throw new IllegalStateException("Missing signed textures");
+            if (skin == null || !skin.isSigned()) {
+                throw new IllegalStateException("Missing signed textures");
+            }
         } catch (Throwable ex) {
-            if (ex instanceof InterruptedException) Thread.currentThread().interrupt();
+            if (ex instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             failure = ex;
         }
         boolean stopped;
