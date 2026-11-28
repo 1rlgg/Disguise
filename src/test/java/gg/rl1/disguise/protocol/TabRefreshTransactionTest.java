@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 public class TabRefreshTransactionTest {
     @Test public void successfulRefreshUsesRemoveThenAlias() throws Exception {
         List<String> sent = new ArrayList<String>();
-        PlayerInfoTabRefresh.execute("remove", "alias", "original", sent::add);
+        PlayerInfoTabRefresh.executeLazy("remove", "alias", () -> "original", sent::add);
         assertEquals(Arrays.asList("remove", "alias"), sent);
     }
 
@@ -52,7 +52,7 @@ public class TabRefreshTransactionTest {
     @Test public void failedRemoveStillAttemptsOriginal() {
         List<String> sent = new ArrayList<String>();
         try {
-            PlayerInfoTabRefresh.execute("remove", "alias", "original", entry -> {
+            PlayerInfoTabRefresh.executeLazy("remove", "alias", () -> "original", entry -> {
                 sent.add(entry);
                 if ("remove".equals(entry)) throw new IllegalStateException("network failure");
             });
@@ -67,7 +67,7 @@ public class TabRefreshTransactionTest {
     @Test public void failedAliasRestoresOriginalAndPreservesRecoveryError() {
         List<String> sent = new ArrayList<String>();
         try {
-            PlayerInfoTabRefresh.execute("remove", "alias", "original", entry -> {
+            PlayerInfoTabRefresh.executeLazy("remove", "alias", () -> "original", entry -> {
                 sent.add(entry);
                 if ("alias".equals(entry)) throw new IllegalStateException("first");
                 if ("original".equals(entry)) throw new IllegalArgumentException("restore");
@@ -86,7 +86,7 @@ public class TabRefreshTransactionTest {
         List<String> calls = new ArrayList<String>();
         final int[] removed = {0};
         try {
-            PlayerInfoTabRefresh.execute("remove", "alias", "original", packet -> {
+            PlayerInfoTabRefresh.executeLazy("remove", "alias", () -> "original", packet -> {
                 calls.add(packet);
                 if ("alias".equals(packet))
                     throw new InvocationTargetException(new Exception("alias failure"));
@@ -108,7 +108,7 @@ public class TabRefreshTransactionTest {
         List<String> sent = new ArrayList<String>();
         final int[] removes = {0};
         try {
-            PlayerInfoTabRefresh.execute("remove", "alias", "original", packet -> {
+            PlayerInfoTabRefresh.executeLazy("remove", "alias", () -> "original", packet -> {
                 sent.add(packet);
                 if ("alias".equals(packet)) throw new IllegalStateException("alias send");
                 if ("remove".equals(packet) && ++removes[0] == 2)

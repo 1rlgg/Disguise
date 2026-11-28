@@ -65,12 +65,6 @@ public final class PlayerInfoTabRefresh {
         void send(T packet) throws InvocationTargetException;
     }
 
-    public static <T> void execute(T remove, T aliasAdd, T originalAdd,
-                                   Sender<T> sender) throws InvocationTargetException {
-        Objects.requireNonNull(originalAdd, "originalAdd");
-        executeLazy(remove, aliasAdd, () -> originalAdd, sender);
-    }
-
     public static <T> void executeLazy(T remove, T aliasAdd, Supplier<T> originalAdd,
                                    Sender<T> sender) throws InvocationTargetException {
         Objects.requireNonNull(remove, "remove");
