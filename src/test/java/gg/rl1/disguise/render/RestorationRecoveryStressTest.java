@@ -15,7 +15,7 @@ public class RestorationRecoveryStressTest {
         RestorationReconciler reconciler = new RestorationReconciler();
         for (int i = 0; i < 96; i++) {
             UUID subject = new UUID(i + 1L, i + 700L);
-            applied.applied(viewer, subject);
+            applied.applied(new RefreshQueue.Pair(viewer, subject));
             pending.offerRestoration(viewer, subject);
         }
         assertEquals(8, pending.pendingRestorations());
@@ -28,7 +28,7 @@ public class RestorationRecoveryStressTest {
             for (RefreshQueue.Pair pair : pending.poll(8)) {
                 assertTrue("Only applied entries can be restored",
                         applied.contains(pair.getViewer(), pair.getSubject()));
-                applied.restored(pair.getViewer(), pair.getSubject());
+                applied.restored(pair);
                 restored++;
             }
             assertTrue(pending.size() <= 8);

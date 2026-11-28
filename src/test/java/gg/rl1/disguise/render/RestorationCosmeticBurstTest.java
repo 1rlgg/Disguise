@@ -50,7 +50,7 @@ public class RestorationCosmeticBurstTest {
         RefreshQueue queue = new RefreshQueue(32);
         for (int i = 0; i < 24; i++) {
             UUID subject = new UUID(i + 1, 1);
-            applied.applied(viewer, subject);
+            applied.applied(new RefreshQueue.Pair(viewer, subject));
             if (i >= 20) queue.offerRestoration(viewer, subject);
         }
         RestorationReconciler budget = new RestorationReconciler(8);
