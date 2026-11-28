@@ -105,9 +105,13 @@ public final class AsyncSkinService implements AutoCloseable {
             }
         }
 
-        if (stopped) shared.completeExceptionally(new IllegalStateException("Skin service closed"));
-        else if (failure != null) shared.completeExceptionally(failure);
-        else shared.complete(skin);
+        if (stopped) {
+            shared.completeExceptionally(new IllegalStateException("Skin service closed"));
+        } else if (failure != null) {
+            shared.completeExceptionally(failure);
+        } else {
+            shared.complete(skin);
+        }
     }
 
     private static <T> CompletableFuture<T> failed(Throwable failure) {
@@ -116,10 +120,16 @@ public final class AsyncSkinService implements AutoCloseable {
         return future;
     }
 
-    public synchronized int pendingLookups() { return inFlight.size(); }
-    public synchronized int coolingDownSources() { return failures.size(); }
+    public synchronized int pendingLookups() {
+        return inFlight.size();
+    }
 
-    @Override public void close() {
+    public synchronized int coolingDownSources() {
+        return failures.size();
+    }
+
+    @Override
+    public void close() {
         List<CompletableFuture<SkinProperty>> pending;
         synchronized (this) {
             if (closed) return;
