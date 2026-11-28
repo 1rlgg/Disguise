@@ -69,8 +69,8 @@ public final class SkinCommandHandler {
         }
         CompletableFuture<?> callback = lookup.whenComplete((skin, error) -> {
             if (!requests.isCurrent(viewerId, subjectId, token)) {
-            return;
-        }
+                return;
+            }
             if (!plugin.isEnabled()) {
                 requests.finish(viewerId, subjectId, token);
                 return;
