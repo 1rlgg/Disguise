@@ -62,11 +62,12 @@ public final class SkinRequestTracker {
 
     public synchronized long begin(UUID viewer, UUID subject) {
         Target target = new Target(viewer, subject);
-        if (!active.containsKey(target) && active.size() >= capacity) {
+        Request previous = active.get(target);
+        if (previous == null && active.size() >= capacity) {
             throw new IllegalStateException("Too many active skin requests");
         }
         long token = ++sequence;
-        Request previous = active.put(target, new Request(token));
+        active.put(target, new Request(token));
         if (previous != null) {
             previous.cancelCallback();
         }
