@@ -8,12 +8,16 @@ import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
 
 import com.comphenix.protocol.PacketType;
 import gg.rl1.disguise.api.DisguiseService;
-import gg.rl1.disguise.core.DisguiseSubjectCatalog;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Objects;
+import java.util.Collection;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -52,13 +56,13 @@ public final class LegacyEntityRefresh {
         boolean aliasCollision = conflicting != null && conflicting.isOnline()
                 && !conflicting.getUniqueId().equals(subject.getUniqueId());
         if (!aliasCollision && alias != null && disguises != null) {
-            java.util.Collection<java.util.UUID> candidates;
-            if (disguises instanceof DisguiseSubjectCatalog) {
-                candidates = ((DisguiseSubjectCatalog) disguises).subjectIds();
-            } else {
-                java.util.List<java.util.UUID> onlineIds = new java.util.ArrayList<java.util.UUID>(
-                        Bukkit.getOnlinePlayers().size());
-                for (Player online : Bukkit.getOnlinePlayers()) onlineIds.add(online.getUniqueId());
+            Set<UUID> subjects = disguises.subjectIds();
+            Collection<UUID> candidates = subjects;
+            if (subjects.isEmpty()) {
+                List<UUID> onlineIds = new ArrayList<UUID>(Bukkit.getOnlinePlayers().size());
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    onlineIds.add(online.getUniqueId());
+                }
                 candidates = onlineIds;
             }
             aliasCollision = EntityRefreshPolicy.conflicts(
