@@ -118,7 +118,7 @@ public final class InMemoryDisguiseService implements DisguiseService {
         }
         Map<UUID, Disguise> safe = effective;
         if (!collisions.isEmpty()) {
-            Map<UUID, Disguise> filtered = new HashMap<>(effective);
+            Map<UUID, Disguise> filtered = new HashMap<UUID, Disguise>(effective);
             filtered.values().removeIf(disguise ->
                     collisions.contains(disguise.getName().toLowerCase(Locale.ROOT)));
             safe = Collections.unmodifiableMap(filtered);
