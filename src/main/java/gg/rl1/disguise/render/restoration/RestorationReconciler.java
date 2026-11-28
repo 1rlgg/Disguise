@@ -73,15 +73,22 @@ public final class RestorationReconciler {
                                                       Collection<RefreshQueue.Pair> urgent) {
         Objects.requireNonNull(applied, "applied");
         Objects.requireNonNull(urgent, "urgent");
-        Collection<RefreshQueue.Pair> eligible = applied instanceof Set
-                ? applied : new LinkedHashSet<RefreshQueue.Pair>(applied);
+        Set<RefreshQueue.Pair> eligible = applied instanceof Set
+                ? (Set<RefreshQueue.Pair>) applied
+                : new LinkedHashSet<RefreshQueue.Pair>(applied);
         LinkedHashSet<RefreshQueue.Pair> result = new LinkedHashSet<RefreshQueue.Pair>();
         for (RefreshQueue.Pair pair : urgent) {
-            if (result.size() >= limit) break;
-            if (eligible.contains(pair)) result.add(pair);
+            if (result.size() >= limit) {
+                break;
+            }
+            if (eligible.contains(pair)) {
+                result.add(pair);
+            }
         }
         for (RefreshQueue.Pair pair : applied) {
-            if (result.size() >= limit) break;
+            if (result.size() >= limit) {
+                break;
+            }
             result.add(pair);
         }
         return Collections.unmodifiableList(new ArrayList<RefreshQueue.Pair>(result));
