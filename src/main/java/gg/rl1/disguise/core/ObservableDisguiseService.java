@@ -140,10 +140,11 @@ public final class ObservableDisguiseService implements DisguiseService {
         mutationGuard.run();
         Objects.requireNonNull(id, "id");
 
-        List<UUID> online = new ArrayList<UUID>(viewers.get());
-        List<Disguise> beforeSubject = new ArrayList<Disguise>(online.size());
-        for (UUID viewer : online)
-            beforeSubject.add(delegate.getDisguiseFor(viewer, id).orElse(null));
+        Collection<UUID> online = new ArrayList<UUID>(viewers.get());
+        Map<UUID, Disguise> beforeSubject = new LinkedHashMap<UUID, Disguise>();
+        for (UUID viewer : online) {
+            beforeSubject.put(viewer, delegate.getDisguiseFor(viewer, id).orElse(null));
+        }
         Map<UUID, Disguise> beforeViewer = new LinkedHashMap<UUID, Disguise>();
         if (online.contains(id)) {
             for (UUID subject : delegate.subjectIds()) {
@@ -153,13 +154,12 @@ public final class ObservableDisguiseService implements DisguiseService {
             }
         }
         delegate.clearPlayer(id);
-        for (int i = 0; i < online.size(); i++) {
-            UUID viewer = online.get(i);
-            Disguise before = beforeSubject.get(i);
+        for (Map.Entry<UUID, Disguise> entry : beforeSubject.entrySet()) {
+            UUID viewer = entry.getKey();
             Disguise after = delegate.getDisguiseFor(viewer, id).orElse(null);
-            notifyChange(viewer, id, before, after);
+            notifyChange(viewer, id, entry.getValue(), after);
         }
-        for (java.util.Map.Entry<UUID, Disguise> entry : beforeViewer.entrySet()) {
+        for (Map.Entry<UUID, Disguise> entry : beforeViewer.entrySet()) {
             Disguise after = delegate.getDisguiseFor(id, entry.getKey()).orElse(null);
             notifyChange(id, entry.getKey(), entry.getValue(), after);
         }
