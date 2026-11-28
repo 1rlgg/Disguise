@@ -122,10 +122,6 @@ public final class SkinRequestTracker {
         }
 
         request.cancelCallback();
-        if (active.get(target) != request) {
-            callback.cancel(false);
-            return;
-        }
         request.callback = callback;
     }
 
