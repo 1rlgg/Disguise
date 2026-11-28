@@ -2,13 +2,16 @@ package gg.rl1.disguise.command;
 
 import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
-import gg.rl1.disguise.skin.MojangSkinSource;
 import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.List;
-import java.util.function.Supplier;
+import gg.rl1.disguise.skin.MojangSkinSource;
+import java.util.ArrayList;
 import java.util.function.BiPredicate;
+import java.util.function.Supplier;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -56,19 +59,19 @@ public final class DisguiseCommand implements CommandExecutor {
     private UUID skinSource(CommandSender sender, String input) {
         Player online = Bukkit.getPlayerExact(input);
         if (online != null && online.isOnline()) return online.getUniqueId();
-        java.util.Optional<UUID> uuid = MojangSkinSource.parse(input);
+        Optional<UUID> uuid = MojangSkinSource.parse(input);
         if (uuid.isPresent()) return uuid.get();
         sender.sendMessage(ChatColor.RED + "Source must be an online player name or complete UUID.");
         return null;
     }
 
-    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("disguise.admin")) {
             sender.sendMessage(ChatColor.RED + "You do not have permission.");
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("reset")) {
-
             if (skins != null) skins.clearPending();
             disguises.clear();
             sender.sendMessage(ChatColor.YELLOW + "All aliases cleared; restoration queued for online viewers.");
@@ -110,7 +113,7 @@ public final class DisguiseCommand implements CommandExecutor {
             Player aliasPlayer = alias == null ? null : Bukkit.getPlayerExact(alias);
             boolean aliasCollision = aliasPlayer != null && aliasPlayer.isOnline()
                     && !aliasPlayer.getUniqueId().equals(subject.getUniqueId());
-            java.util.List<UUID> onlineSubjects = new java.util.ArrayList<UUID>();
+            List<UUID> onlineSubjects = new ArrayList<UUID>();
             for (Player online : Bukkit.getOnlinePlayers())
                 onlineSubjects.add(online.getUniqueId());
             boolean duplicateAlias = alias != null && EntityRefreshPolicy.conflicts(
@@ -127,14 +130,20 @@ public final class DisguiseCommand implements CommandExecutor {
             return true;
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("skin")) {
-            if (skins == null) { sender.sendMessage(ChatColor.RED + "Skin lookup unavailable."); return true; }
+            if (skins == null) {
+                sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
+                return true;
+            }
             Player target = find(sender, args[1]);
             UUID source = skinSource(sender, args[2]);
             if (target != null && source != null) skins.apply(sender, target, source);
             return true;
         }
         if (args.length == 4 && args[0].equalsIgnoreCase("viewskin")) {
-            if (skins == null) { sender.sendMessage(ChatColor.RED + "Skin lookup unavailable."); return true; }
+            if (skins == null) {
+                sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
+                return true;
+            }
             Player viewer = find(sender, args[1]);
             Player target = find(sender, args[2]);
             UUID source = skinSource(sender, args[3]);
@@ -148,7 +157,9 @@ public final class DisguiseCommand implements CommandExecutor {
                     disguises.setDisguise(new Disguise(target.getUniqueId(), args[2]));
                     if (skins != null) skins.cancel(null, target.getUniqueId());
                     sender.sendMessage(ChatColor.GREEN + "Global alias updated. World appearance unchanged.");
-                } catch (IllegalArgumentException ex) { invalidAlias(sender); }
+                } catch (IllegalArgumentException ex) {
+                    invalidAlias(sender);
+                }
             }
             return true;
         }
@@ -169,9 +180,15 @@ public final class DisguiseCommand implements CommandExecutor {
         }
         if (args.length >= 3 && (args[0].equalsIgnoreCase("view")
                 || args[0].equalsIgnoreCase("unview") || args[0].equalsIgnoreCase("viewstatus"))) {
-            String action = args[0].toLowerCase(java.util.Locale.ROOT);
-            if (action.equals("view") && args.length != 4) { usage(sender, label); return true; }
-            if (!action.equals("view") && args.length != 3) { usage(sender, label); return true; }
+            String action = args[0].toLowerCase(Locale.ROOT);
+            if (action.equals("view") && args.length != 4) {
+                usage(sender, label);
+                return true;
+            }
+            if (!action.equals("view") && args.length != 3) {
+                usage(sender, label);
+                return true;
+            }
             Player viewer = find(sender, args[1]);
             Player target = find(sender, args[2]);
             if (viewer == null || target == null) return true;
@@ -180,7 +197,9 @@ public final class DisguiseCommand implements CommandExecutor {
                     disguises.setDisguiseFor(viewer.getUniqueId(), new Disguise(target.getUniqueId(), args[3]));
                     if (skins != null) skins.cancel(viewer.getUniqueId(), target.getUniqueId());
                     sender.sendMessage(ChatColor.GREEN + "Viewer override updated. World appearance unchanged.");
-                } catch (IllegalArgumentException ex) { invalidAlias(sender); }
+                } catch (IllegalArgumentException ex) {
+                    invalidAlias(sender);
+                }
             } else if (action.equals("unview")) {
                 if (skins != null) skins.cancel(viewer.getUniqueId(), target.getUniqueId());
                 sender.sendMessage(disguises.removeDisguiseFor(viewer.getUniqueId(), target.getUniqueId())
