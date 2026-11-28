@@ -15,6 +15,14 @@ public class IdentityPlannerTest {
         assertFalse(IdentityTransition.plan(viewer, subject, new Disguise(subject, "Alias"), new Disguise(subject, "Alias")).isPresent());
     }
 
+    @Test public void ignoresSameSkinValuesFromDifferentInstances() {
+        SkinProperty firstSkin = new SkinProperty("dGVzdA==", "c2ln");
+        SkinProperty sameSkin = new SkinProperty("dGVzdA==", "c2ln");
+        Disguise before = new Disguise(subject, "Alias", firstSkin);
+        Disguise after = new Disguise(subject, "Alias", sameSkin);
+        assertFalse(IdentityTransition.plan(viewer, subject, before, after).isPresent());
+    }
+
     @Test public void emitsRestoreOnRemoval() {
         IdentityTransition transition = IdentityTransition.plan(viewer, subject, new Disguise(subject, "Alias"), null).get();
         assertFalse(transition.getAfter().isPresent());
