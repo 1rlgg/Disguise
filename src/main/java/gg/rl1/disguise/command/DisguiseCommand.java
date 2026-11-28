@@ -58,7 +58,9 @@ public final class DisguiseCommand implements CommandExecutor {
 
     private UUID skinSource(CommandSender sender, String input) {
         Player online = Bukkit.getPlayerExact(input);
-        if (online != null && online.isOnline()) return online.getUniqueId();
+        if (online != null && online.isOnline()) {
+            return online.getUniqueId();
+        }
         Optional<UUID> uuid = MojangSkinSource.parse(input);
         if (uuid.isPresent()) {
             return uuid.get();
@@ -92,7 +94,9 @@ public final class DisguiseCommand implements CommandExecutor {
         if (args.length == 3 && args[0].equalsIgnoreCase("restore")) {
             Player viewer = find(sender, args[1]);
             Player subject = find(sender, args[2]);
-            if (viewer == null || subject == null) return true;
+            if (viewer == null || subject == null) {
+                return true;
+            }
             if (!viewer.canSee(subject)) {
                 sender.sendMessage(ChatColor.RED + "Viewer cannot see player; restoration suppressed.");
             } else {
@@ -106,7 +110,9 @@ public final class DisguiseCommand implements CommandExecutor {
         if (args.length == 3 && args[0].equalsIgnoreCase("inspect")) {
             Player viewer = find(sender, args[1]);
             Player subject = find(sender, args[2]);
-            if (viewer == null || subject == null) return true;
+            if (viewer == null || subject == null) {
+                return true;
+            }
             boolean sameWorld = viewer.getWorld().equals(subject.getWorld());
             boolean visible = viewer.canSee(subject);
             boolean teamOwned = viewer.getScoreboard().getEntryTeam(subject.getName()) != null;
@@ -126,8 +132,7 @@ public final class DisguiseCommand implements CommandExecutor {
             boolean spectator = "SPECTATOR".equals(viewer.getGameMode().name())
                     || "SPECTATOR".equals(subject.getGameMode().name());
             sender.sendMessage(ChatColor.YELLOW + "Effective alias: "
-                    + disguises.getDisguiseFor(viewer.getUniqueId(), subject.getUniqueId())
-                    .map(Disguise::getName).orElse("(none)"));
+                    + (alias == null ? "(none)" : alias));
             sender.sendMessage(ChatColor.YELLOW + "Experimental world eligibility: "
                     + EntityRefreshPolicy.nameplateReason(sameWorld, visible, teamOwned, aliasTeamOwned,
                             aliasCollision, duplicateAlias, spectator, viewer.equals(subject)));
@@ -141,7 +146,9 @@ public final class DisguiseCommand implements CommandExecutor {
             }
             Player target = find(sender, args[1]);
             UUID source = skinSource(sender, args[2]);
-            if (target != null && source != null) skins.apply(sender, target, source);
+            if (target != null && source != null) {
+                skins.apply(sender, target, source);
+            }
             return true;
         }
         if (args.length == 4 && args[0].equalsIgnoreCase("viewskin")) {
@@ -152,7 +159,9 @@ public final class DisguiseCommand implements CommandExecutor {
             Player viewer = find(sender, args[1]);
             Player target = find(sender, args[2]);
             UUID source = skinSource(sender, args[3]);
-            if (viewer != null && target != null && source != null) skins.applyForViewer(sender, viewer, target, source);
+            if (viewer != null && target != null && source != null) {
+                skins.applyForViewer(sender, viewer, target, source);
+            }
             return true;
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("set")) {
@@ -196,7 +205,9 @@ public final class DisguiseCommand implements CommandExecutor {
             }
             Player viewer = find(sender, args[1]);
             Player target = find(sender, args[2]);
-            if (viewer == null || target == null) return true;
+            if (viewer == null || target == null) {
+                return true;
+            }
             if (action.equals("view")) {
                 try {
                     disguises.setDisguiseFor(viewer.getUniqueId(), new Disguise(target.getUniqueId(), args[3]));
