@@ -2,11 +2,13 @@ package gg.rl1.disguise.command;
 
 import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
+import gg.rl1.disguise.api.SkinProperty;
 import gg.rl1.disguise.skin.AsyncSkinService;
 import gg.rl1.disguise.skin.SkinAssignment;
 import gg.rl1.disguise.skin.SkinRequestTracker;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -28,16 +30,8 @@ public final class SkinCommandHandler {
         this.assignments = new SkinAssignment(disguises);
     }
 
-    public void apply(CommandSender sender, Player subject, Player source) {
-        apply(sender, subject, Objects.requireNonNull(source, "source").getUniqueId());
-    }
-
     public void apply(CommandSender sender, Player subject, UUID source) {
         applyInternal(sender, null, subject, source);
-    }
-
-    public void applyForViewer(CommandSender sender, Player viewer, Player subject, Player source) {
-        applyForViewer(sender, viewer, subject, Objects.requireNonNull(source, "source").getUniqueId());
     }
 
     public void applyForViewer(CommandSender sender, Player viewer, Player subject, UUID source) {
@@ -64,7 +58,7 @@ public final class SkinCommandHandler {
             return;
         }
         reply(sender, ChatColor.YELLOW + "Looking up signed Mojang textures asynchronously...");
-        java.util.concurrent.CompletableFuture<gg.rl1.disguise.api.SkinProperty> lookup;
+        CompletableFuture<SkinProperty> lookup;
         try {
             lookup = skins.lookup(sourceId);
         } catch (RuntimeException error) {
@@ -73,8 +67,10 @@ public final class SkinCommandHandler {
             reply(sender, ChatColor.RED + "Mojang texture lookup failed.");
             return;
         }
-        java.util.concurrent.CompletableFuture<?> callback = lookup.whenComplete((skin, error) -> {
-            if (!requests.isCurrent(viewerId, subjectId, token)) return;
+        CompletableFuture<?> callback = lookup.whenComplete((skin, error) -> {
+            if (!requests.isCurrent(viewerId, subjectId, token)) {
+            return;
+        }
             if (!plugin.isEnabled()) {
                 requests.finish(viewerId, subjectId, token);
                 return;
@@ -99,7 +95,7 @@ public final class SkinCommandHandler {
     }
 
     private void completeLookup(CommandSender sender, UUID viewerId, UUID subjectId, UUID sourceId,
-                                Disguise expected, gg.rl1.disguise.api.SkinProperty skin,
+                                Disguise expected, SkinProperty skin,
                                 Throwable error, long token) {
         if (!plugin.isEnabled()) {
             requests.finish(viewerId, subjectId, token);
@@ -128,13 +124,22 @@ public final class SkinCommandHandler {
         }
     }
 
-    public void cancel(UUID viewerId, UUID subjectId) { requests.cancel(viewerId, subjectId); }
+    public void cancel(UUID viewerId, UUID subjectId) {
+        requests.cancel(viewerId, subjectId);
+    }
 
-    public void forgetPlayer(UUID playerId) { requests.forgetPlayer(playerId); }
-    public void clearPending() { requests.clear(); }
+    public void forgetPlayer(UUID playerId) {
+        requests.forgetPlayer(playerId);
+    }
+
+    public void clearPending() {
+        requests.clear();
+    }
 
     private void reply(CommandSender sender, String message) {
-        if (sender instanceof Player && !((Player) sender).isOnline()) return;
+        if (sender instanceof Player && !((Player) sender).isOnline()) {
+            return;
+        }
         sender.sendMessage(message);
     }
 }
