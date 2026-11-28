@@ -8,10 +8,10 @@ import com.comphenix.protocol.wrappers.WrappedGameProfile;
 import com.comphenix.protocol.wrappers.WrappedSignedProperty;
 import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
-import gg.rl1.disguise.core.DisguiseSubjectCatalog;
 import gg.rl1.disguise.core.InMemoryDisguiseService;
 import gg.rl1.disguise.api.SkinProperty;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -32,14 +32,16 @@ public final class PlayerInfoRewriter {
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(original, "original");
 
-        if (disguises instanceof DisguiseSubjectCatalog
-                && !((DisguiseSubjectCatalog) disguises).hasAnySubjectsFor(viewerId)) return original;
+        if (disguises instanceof InMemoryDisguiseService
+                && !disguises.hasAnySubjectsFor(viewerId)) {
+            return original;
+        }
         Map<UUID, Disguise> snapshot = disguises instanceof InMemoryDisguiseService
                 ? ((InMemoryDisguiseService) disguises).packetSnapshot(viewerId) : null;
         if (snapshot != null && snapshot.isEmpty()) return original;
         List<PlayerInfoData> result = null;
 
-        Set<UUID> knownSubjects = null;
+        Set<UUID> knownSubjects = snapshot == null ? disguises.subjectIds() : Collections.emptySet();
         Map<String, Integer> aliasCounts = null;
         for (int index = 0; index < original.size(); index++) {
             PlayerInfoData info = original.get(index);
@@ -52,9 +54,7 @@ public final class PlayerInfoRewriter {
                     ? disguises.getDisguiseFor(viewerId, subjectId).orElse(null) : snapshot.get(subjectId);
             if (disguise == null) continue;
 
-            if (snapshot == null && disguises instanceof DisguiseSubjectCatalog) {
-                if (knownSubjects == null)
-                    knownSubjects = ((DisguiseSubjectCatalog) disguises).subjectIds();
+            if (!knownSubjects.isEmpty()) {
                 boolean collision;
                 if (original.size() > 4) {
                     if (aliasCounts == null) aliasCounts = aliasCounts(viewerId, knownSubjects);
