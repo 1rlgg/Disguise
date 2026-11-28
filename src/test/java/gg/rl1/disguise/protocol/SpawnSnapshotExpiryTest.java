@@ -30,6 +30,15 @@ public class SpawnSnapshotExpiryTest {
     @Test(expected = IllegalArgumentException.class)
     public void rejectsInvalidTtl() { TrackedSpawnPackets.expiredSince(0, 0, System::nanoTime); }
 
+    @Test public void destroyIgnoresUnknownEntitiesAndPreservesOtherViewers() {
+        TrackedSpawnPackets packets = new TrackedSpawnPackets(4);
+        java.util.UUID viewer = java.util.UUID.randomUUID();
+        java.util.UUID anotherViewer = java.util.UUID.randomUUID();
+        packets.destroy(viewer, new int[] {1, 1, 2, 3});
+        packets.destroy(anotherViewer, new int[] {});
+        assertTrue(packets.isEmpty());
+    }
+
     @Test public void maintenanceOfEmptyTrackerIsIdempotent() {
         AtomicLong time = new AtomicLong(100);
         TrackedSpawnPackets tracker = new TrackedSpawnPackets(4, 10, time::get);
