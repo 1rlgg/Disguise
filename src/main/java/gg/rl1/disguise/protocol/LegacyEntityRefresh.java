@@ -42,19 +42,14 @@ public final class LegacyEntityRefresh {
         this.disguises = disguises;
     }
 
-    public boolean refresh(Player viewer, Player subject) throws InvocationTargetException {
-        if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Entity refresh must run on main thread");
-        Objects.requireNonNull(viewer, "viewer");
-        Objects.requireNonNull(subject, "subject");
-        if (viewer.equals(subject) || !viewer.isOnline() || !subject.isOnline()) return false;
-        if (!viewer.getWorld().equals(subject.getWorld())) return false;
-
+    private boolean mayRefreshNameplate(Player viewer, Player subject) {
         String alias = disguises == null ? null : disguises.getDisguiseFor(
                 viewer.getUniqueId(), subject.getUniqueId())
                 .map(disguise -> disguise.getName()).orElse(null);
         Player conflicting = alias == null ? null : Bukkit.getPlayerExact(alias);
         boolean aliasCollision = conflicting != null && conflicting.isOnline()
                 && !conflicting.getUniqueId().equals(subject.getUniqueId());
+
         if (!aliasCollision && alias != null && disguises != null) {
             Set<UUID> subjects = disguises.subjectIds();
             Collection<UUID> candidates = subjects;
@@ -68,10 +63,23 @@ public final class LegacyEntityRefresh {
             aliasCollision = EntityRefreshPolicy.conflicts(
                     disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, candidates);
         }
-        if (!EntityRefreshPolicy.mayRefreshEntity(
+
+        return EntityRefreshPolicy.mayRefreshEntity(
                 viewer.getScoreboard().getEntryTeam(subject.getName()) != null,
                 alias != null && viewer.getScoreboard().getEntryTeam(alias) != null,
-                aliasCollision)) return false;
+                aliasCollision);
+    }
+
+    public boolean refresh(Player viewer, Player subject) throws InvocationTargetException {
+        if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Entity refresh must run on main thread");
+        Objects.requireNonNull(viewer, "viewer");
+        Objects.requireNonNull(subject, "subject");
+        if (viewer.equals(subject) || !viewer.isOnline() || !subject.isOnline()) return false;
+        if (!viewer.getWorld().equals(subject.getWorld())) return false;
+
+        if (!mayRefreshNameplate(viewer, subject)) {
+            return false;
+        }
 
         TrackedSpawnPackets.Snapshot tracked = snapshots.lookup(viewer.getUniqueId(), subject.getUniqueId());
         boolean matchingSpawn = tracked != null && tracked.getEntityId() == subject.getEntityId();
