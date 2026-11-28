@@ -70,13 +70,14 @@ public final class DisguiseDiagnostics {
                               int coolingDownSkins, long flushes, long processedPairs,
                               long averageMicros, long peakMicros,
                               int deferredCount, long deferredOverflows) {
-        requireNonNegative(deferredCount, deferredOverflows);
-        requireNonNegative(flushes, processedPairs, averageMicros, peakMicros);
-        requireNonNegative(coolingDownSkins);
-        requireNonNegative(queuedRetries, exhaustedRetries, rejectedRetries);
-        requireNonNegative(urgentRestorations, lostCosmetic, lostRestorations);
-        if (entityEnabled && !tabEnabled) throw new IllegalArgumentException("Entity refresh requires tab refresh");
-        requireNonNegative(pendingRefreshes, appliedEntries, trackedSpawns, pendingSkins);
+        if (entityEnabled && !tabEnabled) {
+            throw new IllegalArgumentException("Entity refresh requires tab refresh");
+        }
+        requireNonNegative(pendingRefreshes, appliedEntries, trackedSpawns, pendingSkins,
+                urgentRestorations, lostCosmetic, lostRestorations,
+                queuedRetries, exhaustedRetries, rejectedRetries, coolingDownSkins,
+                flushes, processedPairs, averageMicros, peakMicros,
+                deferredCount, deferredOverflows);
         this.lines = Collections.unmodifiableList(Arrays.asList(
                 "Experimental tab refresh: " + (tabEnabled ? "ON" : "OFF"),
                 "Experimental entity refresh configured: " + (entityEnabled ? "ON" : "OFF"),
