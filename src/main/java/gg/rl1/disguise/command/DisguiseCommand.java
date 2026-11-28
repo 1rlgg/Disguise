@@ -92,52 +92,10 @@ public final class DisguiseCommand implements CommandExecutor {
             return true;
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("restore")) {
-            Player viewer = find(sender, args[1]);
-            Player subject = find(sender, args[2]);
-            if (viewer == null || subject == null) {
-                return true;
-            }
-            if (!viewer.canSee(subject)) {
-                sender.sendMessage(ChatColor.RED + "Viewer cannot see player; restoration suppressed.");
-            } else {
-                boolean queued = manualRestore.test(viewer.getUniqueId(), subject.getUniqueId());
-                sender.sendMessage(queued
-                        ? ChatColor.GREEN + "Original tab profile restoration queued (not yet client-verified)."
-                        : ChatColor.YELLOW + "No eligible applied alias, or restoration queue is full.");
-            }
-            return true;
+            return restore(sender, args);
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("inspect")) {
-            Player viewer = find(sender, args[1]);
-            Player subject = find(sender, args[2]);
-            if (viewer == null || subject == null) {
-                return true;
-            }
-            boolean sameWorld = viewer.getWorld().equals(subject.getWorld());
-            boolean visible = viewer.canSee(subject);
-            boolean teamOwned = viewer.getScoreboard().getEntryTeam(subject.getName()) != null;
-            String alias = disguises.getDisguiseFor(viewer.getUniqueId(), subject.getUniqueId())
-                    .map(Disguise::getName).orElse(null);
-            boolean aliasTeamOwned = alias != null
-                    && viewer.getScoreboard().getEntryTeam(alias) != null;
-            Player aliasPlayer = alias == null ? null : Bukkit.getPlayerExact(alias);
-            boolean aliasCollision = aliasPlayer != null && aliasPlayer.isOnline()
-                    && !aliasPlayer.getUniqueId().equals(subject.getUniqueId());
-            List<UUID> onlineSubjects = new ArrayList<UUID>();
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                onlineSubjects.add(online.getUniqueId());
-            }
-            boolean duplicateAlias = alias != null && EntityRefreshPolicy.conflicts(
-                    disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, onlineSubjects);
-            boolean spectator = "SPECTATOR".equals(viewer.getGameMode().name())
-                    || "SPECTATOR".equals(subject.getGameMode().name());
-            sender.sendMessage(ChatColor.YELLOW + "Effective alias: "
-                    + (alias == null ? "(none)" : alias));
-            sender.sendMessage(ChatColor.YELLOW + "Experimental world eligibility: "
-                    + EntityRefreshPolicy.nameplateReason(sameWorld, visible, teamOwned, aliasTeamOwned,
-                            aliasCollision, duplicateAlias, spectator, viewer.equals(subject)));
-            sender.sendMessage(ChatColor.GRAY + "Inspection only; no packets or scoreboard teams changed.");
-            return true;
+            return inspect(sender, args);
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("skin")) {
             if (skins == null) {
@@ -228,6 +186,56 @@ public final class DisguiseCommand implements CommandExecutor {
             return true;
         }
         usage(sender, label);
+        return true;
+    }
+
+    private boolean restore(CommandSender sender, String[] args) {
+        Player viewer = find(sender, args[1]);
+        Player subject = find(sender, args[2]);
+        if (viewer == null || subject == null) {
+            return true;
+        }
+        if (!viewer.canSee(subject)) {
+            sender.sendMessage(ChatColor.RED + "Viewer cannot see player; restoration suppressed.");
+        } else {
+            boolean queued = manualRestore.test(viewer.getUniqueId(), subject.getUniqueId());
+            sender.sendMessage(queued
+                    ? ChatColor.GREEN + "Original tab profile restoration queued (not yet client-verified)."
+                    : ChatColor.YELLOW + "No eligible applied alias, or restoration queue is full.");
+        }
+        return true;
+    }
+
+    private boolean inspect(CommandSender sender, String[] args) {
+        Player viewer = find(sender, args[1]);
+        Player subject = find(sender, args[2]);
+        if (viewer == null || subject == null) {
+            return true;
+        }
+        boolean sameWorld = viewer.getWorld().equals(subject.getWorld());
+        boolean visible = viewer.canSee(subject);
+        boolean teamOwned = viewer.getScoreboard().getEntryTeam(subject.getName()) != null;
+        String alias = disguises.getDisguiseFor(viewer.getUniqueId(), subject.getUniqueId())
+                .map(Disguise::getName).orElse(null);
+        boolean aliasTeamOwned = alias != null
+                && viewer.getScoreboard().getEntryTeam(alias) != null;
+        Player aliasPlayer = alias == null ? null : Bukkit.getPlayerExact(alias);
+        boolean aliasCollision = aliasPlayer != null && aliasPlayer.isOnline()
+                && !aliasPlayer.getUniqueId().equals(subject.getUniqueId());
+        List<UUID> onlineSubjects = new ArrayList<UUID>();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            onlineSubjects.add(online.getUniqueId());
+        }
+        boolean duplicateAlias = alias != null && EntityRefreshPolicy.conflicts(
+                disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, onlineSubjects);
+        boolean spectator = "SPECTATOR".equals(viewer.getGameMode().name())
+                || "SPECTATOR".equals(subject.getGameMode().name());
+        sender.sendMessage(ChatColor.YELLOW + "Effective alias: "
+                + (alias == null ? "(none)" : alias));
+        sender.sendMessage(ChatColor.YELLOW + "Experimental world eligibility: "
+                + EntityRefreshPolicy.nameplateReason(sameWorld, visible, teamOwned, aliasTeamOwned,
+                        aliasCollision, duplicateAlias, spectator, viewer.equals(subject)));
+        sender.sendMessage(ChatColor.GRAY + "Inspection only; no packets or scoreboard teams changed.");
         return true;
     }
 
