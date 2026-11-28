@@ -211,28 +211,27 @@ public final class DisguiseCommand implements CommandExecutor {
     }
 
     private boolean setSkin(CommandSender sender, String[] args) {
-        if (skins == null) {
-            sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
-            return true;
-        }
-        Player target = find(sender, args[1]);
-        UUID source = skinSource(sender, args[2]);
-        if (target != null && source != null) {
-            skins.apply(sender, target, source);
-        }
-        return true;
+        return applySkin(sender, args, false);
     }
 
     private boolean setViewerSkin(CommandSender sender, String[] args) {
+        return applySkin(sender, args, true);
+    }
+
+    private boolean applySkin(CommandSender sender, String[] args, boolean viewerSpecific) {
         if (skins == null) {
             sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
             return true;
         }
-        Player viewer = find(sender, args[1]);
-        Player target = find(sender, args[2]);
-        UUID source = skinSource(sender, args[3]);
-        if (viewer != null && target != null && source != null) {
-            skins.applyForViewer(sender, viewer, target, source);
+        Player viewer = viewerSpecific ? find(sender, args[1]) : null;
+        Player target = find(sender, args[viewerSpecific ? 2 : 1]);
+        UUID source = skinSource(sender, args[viewerSpecific ? 3 : 2]);
+        if (target != null && source != null && (!viewerSpecific || viewer != null)) {
+            if (viewerSpecific) {
+                skins.applyForViewer(sender, viewer, target, source);
+            } else {
+                skins.apply(sender, target, source);
+            }
         }
         return true;
     }

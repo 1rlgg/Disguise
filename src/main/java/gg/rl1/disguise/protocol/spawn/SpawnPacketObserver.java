@@ -21,7 +21,6 @@ public final class SpawnPacketObserver extends PacketAdapter {
     }
 
     @Override public void onPacketSending(PacketEvent event) {
-
         if (event.isCancelled() || observationTripped.get()) return;
         try {
             UUID viewer = event.getPlayer().getUniqueId();
@@ -37,7 +36,6 @@ public final class SpawnPacketObserver extends PacketAdapter {
             }
         } catch (RuntimeException ex) {
             if (observationTripped.compareAndSet(false, true)) {
-
                 snapshots.clear();
                 getPlugin().getLogger().log(Level.WARNING,
                         "Spawn packet observation disabled after failure; using tab-list fallback", ex);
