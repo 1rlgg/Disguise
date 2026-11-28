@@ -100,21 +100,22 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             if (applied.contains(pair)) enqueueRestoration(viewer, subject);
             return;
         }
-        if (currentDisguise && !manualRestores.isEmpty())
+        if (currentDisguise) {
             manualRestores.remove(pair);
+        }
         if (pending.offer(pair)) {
-            if (deferred.size() > 0) deferred.cancel(pair);
-        } else {
-            if (!deferred.offer(pair) && !capacityWarning) {
-                capacityWarning = true;
-                logger.warning("Tab refresh and deferred queues full; cosmetic updates may be dropped");
-            }
+            deferred.cancel(pair);
+        } else if (!deferred.offer(pair) && !capacityWarning) {
+            capacityWarning = true;
+            logger.warning("Tab refresh and deferred queues full; cosmetic updates may be dropped");
         }
     }
 
     private boolean enqueueRestoration(UUID viewer, UUID subject) {
         boolean admitted = pending.offerRestoration(viewer, subject, deferred::offer);
-        if (admitted && deferred.size() > 0) deferred.cancel(viewer, subject);
+        if (admitted) {
+            deferred.cancel(viewer, subject);
+        }
         return admitted;
     }
 
