@@ -1,15 +1,14 @@
 package gg.rl1.disguise.protocol.packet;
 
-import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
-
 import com.comphenix.protocol.wrappers.PlayerInfoData;
 import com.comphenix.protocol.wrappers.WrappedChatComponent;
 import com.comphenix.protocol.wrappers.WrappedGameProfile;
 import com.comphenix.protocol.wrappers.WrappedSignedProperty;
+import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
 import gg.rl1.disguise.api.Disguise;
 import gg.rl1.disguise.api.DisguiseService;
-import gg.rl1.disguise.core.InMemoryDisguiseService;
 import gg.rl1.disguise.api.SkinProperty;
+import gg.rl1.disguise.core.InMemoryDisguiseService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -101,7 +100,6 @@ public final class PlayerInfoRewriter {
 
     public static boolean mayRewrite(boolean packetCancelled, boolean addPlayerAction,
                                      boolean hasEntries) {
-
         return mayRewrite(packetCancelled, addPlayerAction, false, hasEntries);
     }
 
@@ -109,9 +107,10 @@ public final class PlayerInfoRewriter {
                                      boolean updateDisplayNameAction, boolean hasEntries) {
         return !packetCancelled && (addPlayerAction || updateDisplayNameAction) && hasEntries;
     }
-    public static boolean mayRewrite(java.util.UUID viewer, java.util.UUID subject) {
-        java.util.Objects.requireNonNull(viewer, "viewer");
-        java.util.Objects.requireNonNull(subject, "subject");
+
+    public static boolean mayRewrite(UUID viewer, UUID subject) {
+        Objects.requireNonNull(viewer, "viewer");
+        Objects.requireNonNull(subject, "subject");
         return !viewer.equals(subject);
     }
 }
