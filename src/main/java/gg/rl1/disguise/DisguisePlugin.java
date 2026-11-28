@@ -156,16 +156,19 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         resyncTasks.put(playerId, task);
     }
 
-    @EventHandler public void onJoin(PlayerJoinEvent event) {
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         onlineViewers.add(id);
         scheduleResync(id);
     }
-    @EventHandler public void onRespawn(PlayerRespawnEvent event) {
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent event) {
         invalidateSpawns(event.getPlayer().getUniqueId());
         scheduleResync(event.getPlayer().getUniqueId());
     }
-    @EventHandler public void onWorldChange(PlayerChangedWorldEvent event) {
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
         invalidateSpawns(event.getPlayer().getUniqueId());
         scheduleResync(event.getPlayer().getUniqueId());
     }
@@ -180,10 +183,13 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         }
     }
     private void invalidateSpawns(UUID playerId) {
-        if (spawnPackets != null) spawnPackets.forget(playerId);
+        if (spawnPackets != null) {
+            spawnPackets.forget(playerId);
+        }
     }
 
-    @EventHandler public void onQuit(PlayerQuitEvent event) {
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         onlineViewers.remove(id);
         BukkitTask pendingResync = resyncTasks.remove(id);
@@ -199,14 +205,22 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
-        for (BukkitTask task : resyncTasks.values()) task.cancel();
+        for (BukkitTask task : resyncTasks.values()) {
+            task.cancel();
+        }
         resyncTasks.clear();
         onlineViewers.clear();
-        if (skinCommands != null) skinCommands.clearPending();
+        if (skinCommands != null) {
+            skinCommands.clearPending();
+        }
         skinCommands = null;
-        if (skins != null) skins.close();
+        if (skins != null) {
+            skins.close();
+        }
         skins = null;
-        if (registry != null) registry.clear();
+        if (registry != null) {
+            registry.clear();
+        }
         if (tabRenderer != null) {
             tabRenderer.restoreApplied();
             tabRenderer.clear();
