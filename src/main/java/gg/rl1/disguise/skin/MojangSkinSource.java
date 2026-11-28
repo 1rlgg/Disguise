@@ -13,7 +13,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -85,28 +84,35 @@ public final class MojangSkinSource implements SkinSource {
 
     public static Optional<UUID> parse(String input) {
         Objects.requireNonNull(input, "input");
-        if (input.length() != 32 && input.length() != 36) return Optional.empty();
-        if (input.length() == 36) {
-            for (int i = 0; i < input.length(); i++) {
-                boolean separator = i == 8 || i == 13 || i == 18 || i == 23;
-                if ((input.charAt(i) == '-') != separator) return Optional.empty();
-            }
-        } else if (input.indexOf('-') >= 0) return Optional.empty();
-        StringBuilder raw = new StringBuilder(32);
-        for (int i = 0; i < input.length(); i++) {
-            char value = input.charAt(i);
-            if (value == '-') continue;
-            boolean hex = (value >= '0' && value <= '9')
-                    || (value >= 'a' && value <= 'f')
-                    || (value >= 'A' && value <= 'F');
-            if (!hex || raw.length() == 32) return Optional.empty();
-            raw.append(value);
+        if (input.length() != 32 && input.length() != 36) {
+            return Optional.empty();
         }
-        if (raw.length() != 32) return Optional.empty();
-        String value = raw.toString().toLowerCase(Locale.ROOT);
-        String formatted = value.substring(0, 8) + "-" + value.substring(8, 12) + "-"
-                + value.substring(12, 16) + "-" + value.substring(16, 20) + "-" + value.substring(20);
-        return Optional.of(UUID.fromString(formatted));
+
+        String hex = input;
+        if (input.length() == 36) {
+            if (input.charAt(8) != '-' || input.charAt(13) != '-'
+                    || input.charAt(18) != '-' || input.charAt(23) != '-') {
+                return Optional.empty();
+            }
+            hex = input.replace("-", "");
+        }
+        if (hex.length() != 32) {
+            return Optional.empty();
+        }
+        for (int i = 0; i < hex.length(); i++) {
+            char c = hex.charAt(i);
+            boolean digit = c >= '0' && c <= '9';
+            boolean lowerHex = c >= 'a' && c <= 'f';
+            boolean upperHex = c >= 'A' && c <= 'F';
+            if (!digit && !lowerHex && !upperHex) {
+                return Optional.empty();
+            }
+        }
+
+        String normalized = hex.substring(0, 8) + "-" + hex.substring(8, 12) + "-"
+                + hex.substring(12, 16) + "-" + hex.substring(16, 20) + "-"
+                + hex.substring(20);
+        return Optional.of(UUID.fromString(normalized));
     }
 
     private static boolean isString(JsonElement value) {
