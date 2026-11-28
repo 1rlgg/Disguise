@@ -124,9 +124,11 @@ public final class DisguiseCommand implements CommandExecutor {
                 }
                 return true;
             case "view":
+                if (args.length == 4) return viewerAlias(sender, args);
+                break;
             case "unview":
             case "viewstatus":
-                if (args.length >= 3) return viewerAlias(sender, label, args);
+                if (args.length == 3) return viewerAlias(sender, args);
                 break;
             default:
                 break;
@@ -135,16 +137,8 @@ public final class DisguiseCommand implements CommandExecutor {
         return true;
     }
 
-    private boolean viewerAlias(CommandSender sender, String label, String[] args) {
+    private boolean viewerAlias(CommandSender sender, String[] args) {
         String action = args[0].toLowerCase(Locale.ROOT);
-        if (action.equals("view") && args.length != 4) {
-            usage(sender, label);
-            return true;
-        }
-        if (!action.equals("view") && args.length != 3) {
-            usage(sender, label);
-            return true;
-        }
         Player viewer = find(sender, args[1]);
         Player target = find(sender, args[2]);
         if (viewer == null || target == null) {
