@@ -12,21 +12,21 @@ public class AppliedTabEntriesTest {
         AppliedTabEntries entries = new AppliedTabEntries();
         UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID();
         assertFalse(entries.contains(viewer, subject));
-        entries.applied(viewer, subject);
+        entries.applied(new RefreshQueue.Pair(viewer, subject));
         assertTrue(entries.contains(viewer, subject));
-        entries.restored(viewer, subject);
+        entries.restored(new RefreshQueue.Pair(viewer, subject));
         assertFalse(entries.contains(viewer, subject));
     }
 
     @Test public void recordsOnlyDistinctPairsAndRemovesSpecificRestore() {
         AppliedTabEntries entries = new AppliedTabEntries();
         UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID(), other = UUID.randomUUID();
-        entries.applied(viewer, subject);
-        entries.applied(viewer, subject);
-        entries.applied(viewer, other);
+        entries.applied(new RefreshQueue.Pair(viewer, subject));
+        entries.applied(new RefreshQueue.Pair(viewer, subject));
+        entries.applied(new RefreshQueue.Pair(viewer, other));
         assertEquals(2, entries.size());
         Set<RefreshQueue.Pair> snapshot = entries.snapshot();
-        entries.restored(viewer, subject);
+        entries.restored(new RefreshQueue.Pair(viewer, subject));
         assertEquals(1, entries.size());
         assertEquals(2, snapshot.size());
         assertTrue(entries.snapshot().contains(new RefreshQueue.Pair(viewer, other)));
@@ -35,15 +35,15 @@ public class AppliedTabEntriesTest {
     @Test public void reconciliationSnapshotPreservesAppliedInsertionOrder() {
         AppliedTabEntries entries = new AppliedTabEntries();
         UUID viewer = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID(), c = UUID.randomUUID();
-        entries.applied(viewer, a);
-        entries.applied(viewer, b);
-        entries.applied(viewer, c);
+        entries.applied(new RefreshQueue.Pair(viewer, a));
+        entries.applied(new RefreshQueue.Pair(viewer, b));
+        entries.applied(new RefreshQueue.Pair(viewer, c));
         java.util.List<RefreshQueue.Pair> ordered = new java.util.ArrayList<RefreshQueue.Pair>(entries.snapshot());
         assertEquals(a, ordered.get(0).getSubject());
         assertEquals(b, ordered.get(1).getSubject());
         assertEquals(c, ordered.get(2).getSubject());
-        entries.restored(viewer, b);
-        entries.applied(viewer, b);
+        entries.restored(new RefreshQueue.Pair(viewer, b));
+        entries.applied(new RefreshQueue.Pair(viewer, b));
         ordered = new java.util.ArrayList<RefreshQueue.Pair>(entries.snapshot());
         assertEquals(b, ordered.get(2).getSubject());
     }
@@ -51,12 +51,12 @@ public class AppliedTabEntriesTest {
     @Test public void snapshotsAreCachedUntilMutationAndRemainImmutable() {
         AppliedTabEntries entries = new AppliedTabEntries();
         UUID viewer = UUID.randomUUID(), first = UUID.randomUUID(), next = UUID.randomUUID();
-        entries.applied(viewer, first);
+        entries.applied(new RefreshQueue.Pair(viewer, first));
         Set<RefreshQueue.Pair> firstSnapshot = entries.snapshot();
         assertSame(firstSnapshot, entries.snapshot());
-        entries.applied(viewer, first);
+        entries.applied(new RefreshQueue.Pair(viewer, first));
         assertSame(firstSnapshot, entries.snapshot());
-        entries.applied(viewer, next);
+        entries.applied(new RefreshQueue.Pair(viewer, next));
         assertNotSame(firstSnapshot, entries.snapshot());
         assertEquals(1, firstSnapshot.size());
         assertEquals(2, entries.snapshot().size());
@@ -73,9 +73,9 @@ public class AppliedTabEntriesTest {
     @Test public void forgetClearsBothViewerAndSubjectReferences() {
         AppliedTabEntries entries = new AppliedTabEntries();
         UUID id = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID();
-        entries.applied(id, a);
-        entries.applied(a, id);
-        entries.applied(a, b);
+        entries.applied(new RefreshQueue.Pair(id, a));
+        entries.applied(new RefreshQueue.Pair(a, id));
+        entries.applied(new RefreshQueue.Pair(a, b));
         entries.forget(id);
         assertEquals(1, entries.size());
         entries.clear();
@@ -85,7 +85,7 @@ public class AppliedTabEntriesTest {
     @Test public void indexedSnapshotsRemainStableAcrossMutations() {
         AppliedTabEntries entries = new AppliedTabEntries();
         UUID viewer = UUID.randomUUID();
-        for (int i = 0; i < 300; i++) entries.applied(viewer, new UUID(0, i));
+        for (int i = 0; i < 300; i++) entries.applied(new RefreshQueue.Pair(viewer, new UUID(0, i)));
         java.util.List<RefreshQueue.Pair> snapshot = entries.scanSnapshot();
         assertSame(snapshot, entries.scanSnapshot());
         assertTrue(snapshot instanceof java.util.RandomAccess);

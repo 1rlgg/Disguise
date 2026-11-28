@@ -225,8 +225,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             }
             Player viewer = Bukkit.getPlayer(candidate.getViewer());
             Player subject = Bukkit.getPlayer(candidate.getSubject());
-            return viewer != null && subject != null
-                    && canRefresh(viewer, subject);
+            return canRefresh(viewer, subject);
         }, 128)) {
             enqueueRestoration(pair.getViewer(), pair.getSubject());
         }
@@ -338,7 +337,6 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
                 continue;
             }
             try {
-
                 transport.restoreOriginal(viewer, subject);
                 applied.restored(pair);
                 restored++;

@@ -14,10 +14,6 @@ public final class AppliedTabEntries {
     private Set<RefreshQueue.Pair> cachedSnapshot;
     private List<RefreshQueue.Pair> cachedScan;
 
-    public void applied(UUID viewer, UUID subject) {
-        applied(new RefreshQueue.Pair(viewer, subject));
-    }
-
     public void applied(RefreshQueue.Pair pair) {
         if (applied.add(Objects.requireNonNull(pair, "pair"))) {
             invalidateSnapshots();
@@ -30,10 +26,6 @@ public final class AppliedTabEntries {
 
     public boolean contains(RefreshQueue.Pair pair) {
         return applied.contains(Objects.requireNonNull(pair, "pair"));
-    }
-
-    public void restored(UUID viewer, UUID subject) {
-        restored(new RefreshQueue.Pair(viewer, subject));
     }
 
     public void restored(RefreshQueue.Pair pair) {
