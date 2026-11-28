@@ -131,6 +131,21 @@ public class DisguiseSubjectCatalogTest {
         assertNotSame(evicted, registry.effectiveSnapshot(second));
     }
 
+    @Test public void packetSnapshotReusesEffectiveDataWithoutAliasCollisions() {
+        InMemoryDisguiseService registry = new InMemoryDisguiseService();
+        UUID viewer = UUID.randomUUID();
+        UUID subject = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+
+        registry.setDisguise(new Disguise(subject, "FirstAlias"));
+        registry.setDisguise(new Disguise(other, "SecondAlias"));
+
+        java.util.Map<UUID, Disguise> snapshot = registry.packetSnapshot(viewer);
+        assertSame(registry.effectiveSnapshot(viewer), snapshot);
+        assertEquals(2, snapshot.size());
+        assertSame(snapshot, registry.packetSnapshot(viewer));
+    }
+
     @Test public void packetSnapshotFiltersCollisionsAndInvalidatesCorrectly() {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID viewer = new UUID(1, 1), a = new UUID(2, 1), b = new UUID(2, 2);
