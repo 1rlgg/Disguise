@@ -5,10 +5,10 @@ import gg.rl1.disguise.render.RefreshQueue;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.RandomAccess;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -27,32 +27,27 @@ public final class RestorationReconciler {
                                         Predicate<RefreshQueue.Pair> needsRestore, int maxInspect) {
         Objects.requireNonNull(applied, "applied");
         Objects.requireNonNull(needsRestore, "needsRestore");
-        if (maxInspect < 1) throw new IllegalArgumentException("maxInspect must be positive");
+        if (maxInspect < 1) {
+            throw new IllegalArgumentException("maxInspect must be positive");
+        }
         if (applied.isEmpty()) {
             offset = 0;
             return Collections.emptyList();
         }
-        List<RefreshQueue.Pair> restore = new ArrayList<RefreshQueue.Pair>();
 
-        int inspected = Math.min(maxInspect, applied.size());
-        int from = offset % applied.size();
-        if (applied instanceof java.util.RandomAccess && applied instanceof List) {
-            List<RefreshQueue.Pair> indexed = (List<RefreshQueue.Pair>) applied;
-            for (int i = 0; i < inspected; i++) {
-                RefreshQueue.Pair pair = indexed.get((from + i) % indexed.size());
-                if (needsRestore.test(pair)) restore.add(pair);
+        List<RefreshQueue.Pair> entries = applied instanceof List && applied instanceof RandomAccess
+                ? (List<RefreshQueue.Pair>) applied
+                : new ArrayList<RefreshQueue.Pair>(applied);
+        List<RefreshQueue.Pair> restore = new ArrayList<RefreshQueue.Pair>();
+        int count = Math.min(maxInspect, entries.size());
+        int from = offset % entries.size();
+        for (int i = 0; i < count; i++) {
+            RefreshQueue.Pair pair = entries.get((from + i) % entries.size());
+            if (needsRestore.test(pair)) {
+                restore.add(pair);
             }
-            offset = (from + inspected) % applied.size();
-            return restore;
         }
-        Iterator<RefreshQueue.Pair> iter = applied.iterator();
-        for (int skip = 0; skip < from; skip++) iter.next();
-        for (int i = 0; i < inspected; i++) {
-            if (!iter.hasNext()) iter = applied.iterator();
-            RefreshQueue.Pair pair = iter.next();
-            if (needsRestore.test(pair)) restore.add(pair);
-        }
-        offset = (from + inspected) % applied.size();
+        offset = (from + count) % entries.size();
         return restore;
     }
 
