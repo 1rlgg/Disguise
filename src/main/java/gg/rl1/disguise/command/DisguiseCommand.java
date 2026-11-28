@@ -60,7 +60,9 @@ public final class DisguiseCommand implements CommandExecutor {
         Player online = Bukkit.getPlayerExact(input);
         if (online != null && online.isOnline()) return online.getUniqueId();
         Optional<UUID> uuid = MojangSkinSource.parse(input);
-        if (uuid.isPresent()) return uuid.get();
+        if (uuid.isPresent()) {
+            return uuid.get();
+        }
         sender.sendMessage(ChatColor.RED + "Source must be an online player name or complete UUID.");
         return null;
     }
@@ -81,7 +83,9 @@ public final class DisguiseCommand implements CommandExecutor {
             if (diagnostics == null) {
                 sender.sendMessage(ChatColor.RED + "Diagnostics unavailable.");
             } else {
-                for (String line : diagnostics.get()) sender.sendMessage(ChatColor.YELLOW + line);
+                for (String line : diagnostics.get()) {
+                    sender.sendMessage(ChatColor.YELLOW + line);
+                }
             }
             return true;
         }
@@ -114,8 +118,9 @@ public final class DisguiseCommand implements CommandExecutor {
             boolean aliasCollision = aliasPlayer != null && aliasPlayer.isOnline()
                     && !aliasPlayer.getUniqueId().equals(subject.getUniqueId());
             List<UUID> onlineSubjects = new ArrayList<UUID>();
-            for (Player online : Bukkit.getOnlinePlayers())
+            for (Player online : Bukkit.getOnlinePlayers()) {
                 onlineSubjects.add(online.getUniqueId());
+            }
             boolean duplicateAlias = alias != null && EntityRefreshPolicy.conflicts(
                     disguises, viewer.getUniqueId(), subject.getUniqueId(), alias, onlineSubjects);
             boolean spectator = "SPECTATOR".equals(viewer.getGameMode().name())
