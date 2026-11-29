@@ -31,6 +31,25 @@ public class ClearRestorationTest {
         assertFalse(registry.getDisguiseFor(second, subject).isPresent());
     }
 
+    @Test public void clearingOverrideOnlySubjectSkipsUnaffectedViewers() {
+        UUID subject = UUID.randomUUID();
+        UUID affected = UUID.randomUUID(), other = UUID.randomUUID();
+        InMemoryDisguiseService registry = new InMemoryDisguiseService();
+        List<IdentityTransition> events = new ArrayList<IdentityTransition>();
+        ObservableDisguiseService service = new ObservableDisguiseService(registry,
+                events::add, () -> Arrays.asList(affected, other));
+        service.setDisguiseFor(affected, new Disguise(subject, "PrivateName"));
+        events.clear();
+
+        service.clearPlayer(subject);
+
+        assertEquals(1, events.size());
+        assertEquals(affected, events.get(0).getViewerId());
+        assertEquals(subject, events.get(0).getSubjectId());
+        assertFalse(events.get(0).getAfter().isPresent());
+        assertFalse(registry.hasAnySubjects());
+    }
+
     @Test public void clearRestoresOverrideOnlySubjectsAndGlobalSubjects() {
         UUID global = UUID.randomUUID(), privateOnly = UUID.randomUUID();
         UUID viewer = UUID.randomUUID(), second = UUID.randomUUID();

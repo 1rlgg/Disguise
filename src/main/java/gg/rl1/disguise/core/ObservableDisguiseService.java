@@ -152,12 +152,16 @@ public final class ObservableDisguiseService implements DisguiseService {
         mutationGuard.run();
         Objects.requireNonNull(id, "id");
 
+        Collection<UUID> onlineViewers = viewers.get();
         Map<UUID, Disguise> beforeSubject = new LinkedHashMap<UUID, Disguise>();
-        for (UUID viewer : viewers.get()) {
-            beforeSubject.put(viewer, delegate.getDisguiseFor(viewer, id).orElse(null));
+        for (UUID viewer : onlineViewers) {
+            Disguise previous = delegate.getDisguiseFor(viewer, id).orElse(null);
+            if (previous != null) {
+                beforeSubject.put(viewer, previous);
+            }
         }
         Map<UUID, Disguise> beforeViewer = new LinkedHashMap<UUID, Disguise>();
-        if (beforeSubject.containsKey(id)) {
+        if (onlineViewers.contains(id)) {
             for (UUID subject : delegate.subjectIds()) {
                 if (!subject.equals(id)) {
                     Disguise previous = delegate.getDisguiseFor(id, subject).orElse(null);
