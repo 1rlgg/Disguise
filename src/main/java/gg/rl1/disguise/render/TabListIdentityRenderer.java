@@ -35,7 +35,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     private final DeferredRefreshBacklog deferred;
     private final RestorationReconciler reconciler = new RestorationReconciler();
     private final RefreshWorkMeter workMeter = new RefreshWorkMeter();
-    private final RestorationReconciler shutdownBudget = new RestorationReconciler(256);
+    private static final int SHUTDOWN_RESTORE_LIMIT = 256;
     private int ticksSinceReconcile;
     private final DisguiseService state;
     private final LegacyEntityRefresh entityRefresh;
@@ -327,9 +327,9 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         int failed = 0;
         int unavailable = 0;
         Set<RefreshQueue.Pair> remaining = applied.snapshot();
-        int omitted = shutdownBudget.omitted(remaining.size());
-        for (RefreshQueue.Pair pair : shutdownBudget.selectPrioritized(
-                remaining, pending.pendingRestorationSnapshot())) {
+        int omitted = RestorationReconciler.omitted(remaining.size(), SHUTDOWN_RESTORE_LIMIT);
+        for (RefreshQueue.Pair pair : RestorationReconciler.selectPrioritized(
+                remaining, pending.pendingRestorationSnapshot(), SHUTDOWN_RESTORE_LIMIT)) {
             Player viewer = Bukkit.getPlayer(pair.getViewer());
             Player subject = Bukkit.getPlayer(pair.getSubject());
             if (!canRefresh(viewer, subject)) {

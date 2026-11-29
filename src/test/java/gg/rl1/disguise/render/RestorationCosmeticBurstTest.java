@@ -53,12 +53,11 @@ public class RestorationCosmeticBurstTest {
             applied.applied(new RefreshQueue.Pair(viewer, subject));
             if (i >= 20) queue.offerRestoration(viewer, subject);
         }
-        RestorationReconciler budget = new RestorationReconciler(8);
-        java.util.List<RefreshQueue.Pair> chosen = budget.selectPrioritized(
-                applied.snapshot(), queue.pendingRestorationSnapshot());
+        java.util.List<RefreshQueue.Pair> chosen = RestorationReconciler.selectPrioritized(
+                applied.snapshot(), queue.pendingRestorationSnapshot(), 8);
         assertEquals(8, chosen.size());
         for (int i = 0; i < 4; i++)
             assertEquals(21 + i, chosen.get(i).getSubject().getMostSignificantBits());
-        assertEquals(16, budget.omitted(applied.size()));
+        assertEquals(16, RestorationReconciler.omitted(applied.size(), 8));
     }
 }

@@ -15,18 +15,6 @@ import java.util.function.Predicate;
 
 public final class RestorationReconciler {
     private int offset;
-    private final int limit;
-
-    public RestorationReconciler() {
-        this(256);
-    }
-
-    public RestorationReconciler(int limit) {
-        if (limit < 1) {
-            throw new IllegalArgumentException("limit must be positive");
-        }
-        this.limit = limit;
-    }
 
     public List<RefreshQueue.Pair> scan(Collection<RefreshQueue.Pair> applied,
                                         Predicate<RefreshQueue.Pair> needsRestore, int maxInspect) {
@@ -69,10 +57,14 @@ public final class RestorationReconciler {
         offset = 0;
     }
 
-    public List<RefreshQueue.Pair> selectPrioritized(Collection<RefreshQueue.Pair> applied,
-                                                      Collection<RefreshQueue.Pair> urgent) {
+    public static List<RefreshQueue.Pair> selectPrioritized(Collection<RefreshQueue.Pair> applied,
+                                                             Collection<RefreshQueue.Pair> urgent,
+                                                             int limit) {
         Objects.requireNonNull(applied, "applied");
         Objects.requireNonNull(urgent, "urgent");
+        if (limit < 1) {
+            throw new IllegalArgumentException("limit must be positive");
+        }
         Set<RefreshQueue.Pair> eligible = new LinkedHashSet<RefreshQueue.Pair>(applied);
         LinkedHashSet<RefreshQueue.Pair> result = new LinkedHashSet<RefreshQueue.Pair>();
         for (RefreshQueue.Pair pair : urgent) {
@@ -92,8 +84,9 @@ public final class RestorationReconciler {
         return Collections.unmodifiableList(new ArrayList<RefreshQueue.Pair>(result));
     }
 
-    public int omitted(int total) {
+    public static int omitted(int total, int limit) {
         if (total < 0) throw new IllegalArgumentException("total cannot be negative");
+        if (limit < 1) throw new IllegalArgumentException("limit must be positive");
         return Math.max(0, total - limit);
     }
 }
