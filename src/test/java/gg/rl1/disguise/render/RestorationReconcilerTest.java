@@ -42,6 +42,17 @@ public class RestorationReconcilerTest {
         assertEquals(entries.subList(0, 2), scanner.scan(entries, p -> true, 2));
     }
 
+    @Test public void shutdownSelectionDoesNotChangeScanPosition() {
+        RestorationReconciler scanner = new RestorationReconciler();
+        List<RefreshQueue.Pair> entries = Arrays.asList(pair(), pair(), pair());
+        assertEquals(entries.subList(0, 1), scanner.scan(entries, p -> true, 1));
+
+        assertEquals(entries.subList(0, 2),
+                RestorationReconciler.selectPrioritized(entries, Collections.emptyList(), 2));
+        assertEquals(1, RestorationReconciler.omitted(entries.size(), 2));
+        assertEquals(entries.subList(1, 2), scanner.scan(entries, p -> true, 1));
+    }
+
     @Test public void emptyRegistryAndResetAreSafe() {
         RestorationReconciler scanner = new RestorationReconciler();
         assertTrue(scanner.scan(Collections.emptyList(), pair -> true, 5).isEmpty());
