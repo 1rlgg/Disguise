@@ -127,6 +127,38 @@ public class DisguiseSubjectCatalogTest {
         assertNotSame(second, registry.effectiveSnapshot(b));
     }
 
+    @Test public void cleanupInvalidatesOnlyAffectedViewerSnapshots() {
+        InMemoryDisguiseService registry = new InMemoryDisguiseService();
+        UUID firstViewer = UUID.randomUUID(), secondViewer = UUID.randomUUID();
+        UUID removedSubject = UUID.randomUUID(), otherSubject = UUID.randomUUID();
+        registry.setDisguiseFor(firstViewer, new Disguise(removedSubject, "PrivateName"));
+        registry.setDisguiseFor(secondViewer, new Disguise(otherSubject, "OtherName"));
+
+        java.util.Map<UUID, Disguise> first = registry.effectiveSnapshot(firstViewer);
+        java.util.Map<UUID, Disguise> second = registry.effectiveSnapshot(secondViewer);
+        registry.clearPlayer(removedSubject);
+
+        assertNotSame(first, registry.effectiveSnapshot(firstViewer));
+        assertTrue(registry.effectiveSnapshot(firstViewer).isEmpty());
+        assertSame(second, registry.effectiveSnapshot(secondViewer));
+        assertEquals("OtherName", registry.getViewerOverride(secondViewer, otherSubject).get().getName());
+    }
+
+    @Test public void clearingViewerOverridesDoesNotInvalidateOtherViewers() {
+        InMemoryDisguiseService registry = new InMemoryDisguiseService();
+        UUID firstViewer = UUID.randomUUID(), secondViewer = UUID.randomUUID();
+        UUID subject = UUID.randomUUID();
+        registry.setDisguiseFor(firstViewer, new Disguise(subject, "PrivateName"));
+        registry.setDisguiseFor(secondViewer, new Disguise(subject, "OtherName"));
+
+        java.util.Map<UUID, Disguise> second = registry.effectiveSnapshot(secondViewer);
+        registry.clearPlayer(firstViewer);
+
+        assertSame(second, registry.effectiveSnapshot(secondViewer));
+        assertFalse(registry.getViewerOverride(firstViewer, subject).isPresent());
+        assertEquals("OtherName", registry.getViewerOverride(secondViewer, subject).get().getName());
+    }
+
     @Test public void snapshotCacheEvictsLeastRecentlyUsedViewer() {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID subject = new UUID(1, 0);

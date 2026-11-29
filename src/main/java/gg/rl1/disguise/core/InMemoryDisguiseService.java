@@ -208,21 +208,30 @@ public final class InMemoryDisguiseService implements DisguiseService {
     @Override
     public synchronized void clearPlayer(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
-        boolean changed = global.remove(playerId) != null;
-        changed |= perViewer.remove(playerId) != null;
-        Iterator<Map<UUID, Disguise>> iterator = perViewer.values().iterator();
+        boolean globalRemoved = global.remove(playerId) != null;
+        boolean changed = globalRemoved;
+        if (perViewer.remove(playerId) != null) {
+            changed = true;
+        }
+        invalidateViewerSnapshot(playerId);
+
+        Iterator<Map.Entry<UUID, Map<UUID, Disguise>>> iterator = perViewer.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map<UUID, Disguise> overrides = iterator.next();
-            changed |= overrides.remove(playerId) != null;
+            Map.Entry<UUID, Map<UUID, Disguise>> entry = iterator.next();
+            Map<UUID, Disguise> overrides = entry.getValue();
+            if (overrides.remove(playerId) != null) {
+                changed = true;
+                invalidateViewerSnapshot(entry.getKey());
+            }
             if (overrides.isEmpty()) {
                 iterator.remove();
             }
         }
         if (changed) {
             cachedSubjectIds = null;
+        }
+        if (globalRemoved) {
             invalidateAllSnapshots();
-        } else {
-            invalidateViewerSnapshot(playerId);
         }
     }
 }
