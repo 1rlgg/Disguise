@@ -27,6 +27,21 @@ public class ObservableDisguiseServiceTest {
         assertEquals(1, events.size());
         assertEquals("GlobalName", events.get(0).getAfter().get().getName());
     }
+    @Test public void viewerOverrideUsesOnlineStateCapturedBeforeMutation() {
+        UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID();
+        List<UUID> online = new ArrayList<UUID>(Arrays.asList(viewer));
+        List<IdentityTransition> events = new ArrayList<IdentityTransition>();
+        ObservableDisguiseService service = new ObservableDisguiseService(
+                new InMemoryDisguiseService(), transition -> {
+                    events.add(transition);
+                    online.clear();
+                }, () -> online);
+        service.setDisguiseFor(viewer, new Disguise(subject, "PrivateName"));
+        assertEquals(1, events.size());
+        assertFalse(online.contains(viewer));
+        assertEquals("PrivateName", service.getViewerOverride(viewer, subject).get().getName());
+    }
+
     @Test public void subjectQueriesIncludeViewerOverrides() {
         UUID viewer = UUID.randomUUID();
         UUID otherViewer = UUID.randomUUID();

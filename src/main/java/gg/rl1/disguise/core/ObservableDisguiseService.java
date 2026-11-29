@@ -69,8 +69,9 @@ public final class ObservableDisguiseService implements DisguiseService {
     }
 
     private void update(UUID subject, Runnable mutation) {
+        Collection<UUID> onlineViewers = viewers.get();
         Map<UUID, Disguise> previous = new LinkedHashMap<UUID, Disguise>();
-        for (UUID viewer : viewers.get()) {
+        for (UUID viewer : onlineViewers) {
             if (!subject.equals(viewer)) {
                 previous.put(viewer, delegate.getDisguiseFor(viewer, subject).orElse(null));
             }
@@ -121,9 +122,11 @@ public final class ObservableDisguiseService implements DisguiseService {
         mutationGuard.run();
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(disguise, "disguise");
-        Disguise before = delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null);
+        boolean online = viewers.get().contains(viewerId);
+        Disguise before = online
+                ? delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null) : null;
         delegate.setDisguiseFor(viewerId, disguise);
-        if (viewers.get().contains(viewerId)) {
+        if (online) {
             Disguise after = delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null);
             notifyChange(viewerId, disguise.getPlayerId(), before, after);
         }
@@ -139,9 +142,10 @@ public final class ObservableDisguiseService implements DisguiseService {
 
     @Override public boolean removeDisguiseFor(UUID viewerId, UUID subjectId) {
         mutationGuard.run();
-        Disguise before = delegate.getDisguiseFor(viewerId, subjectId).orElse(null);
+        boolean online = viewers.get().contains(viewerId);
+        Disguise before = online ? delegate.getDisguiseFor(viewerId, subjectId).orElse(null) : null;
         boolean removed = delegate.removeDisguiseFor(viewerId, subjectId);
-        if (removed && viewers.get().contains(viewerId)) {
+        if (removed && online) {
             Disguise after = delegate.getDisguiseFor(viewerId, subjectId).orElse(null);
             notifyChange(viewerId, subjectId, before, after);
         }
