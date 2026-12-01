@@ -129,7 +129,7 @@ public final class DisguiseCommand implements CommandExecutor {
                 break;
             case "unview":
             case "viewstatus":
-                if (args.length == 3) return viewerAlias(sender, args);
+                if (args.length == 3) return viewerAlias(sender, args, action);
                 break;
             default:
                 break;
