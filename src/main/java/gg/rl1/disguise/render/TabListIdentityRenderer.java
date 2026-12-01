@@ -123,7 +123,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     }
 
     private boolean enqueueRestoration(RefreshQueue.Pair pair) {
-        boolean admitted = pending.offerRestoration(pair.getViewer(), pair.getSubject(), deferred::offer);
+        boolean admitted = pending.offerRestoration(pair, deferred::offer);
         if (admitted) {
             deferred.cancel(pair);
         }
@@ -252,7 +252,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         ticksSinceReconcile = 0;
         for (RefreshQueue.Pair pair : reconciler.scan(applied.scanSnapshot(), candidate -> {
             if (retries.suppressed(candidate)
-                    || state.getDisguiseFor(candidate.getViewer(), candidate.getSubject()).isPresent()) {
+                    || isDisguised(candidate.getViewer(), candidate.getSubject())) {
                 return false;
             }
             Player viewer = Bukkit.getPlayer(candidate.getViewer());

@@ -70,9 +70,12 @@ public final class RefreshQueue {
 
     public boolean offerRestoration(UUID viewer, UUID subject,
                                     Consumer<Pair> onCosmeticEvicted) {
+        return offerRestoration(new Pair(viewer, subject), onCosmeticEvicted);
+    }
+
+    boolean offerRestoration(Pair pair, Consumer<Pair> onCosmeticEvicted) {
         Objects.requireNonNull(onCosmeticEvicted, "onCosmeticEvicted");
-        Pair pair = new Pair(viewer, subject);
-        if (viewer.equals(subject) || urgent.contains(pair)) return true;
+        if (pair.viewer.equals(pair.subject) || urgent.contains(pair)) return true;
         if (normal.remove(pair)) {
             urgent.add(pair);
             return true;
