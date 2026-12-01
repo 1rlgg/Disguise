@@ -109,9 +109,7 @@ public final class SkinCommandHandler {
                 plugin.getLogger().log(Level.WARNING, "Signed texture lookup failed for " + sourceId, error);
                 reply(sender, ChatColor.RED + "Mojang texture lookup failed.");
             } else {
-                boolean applied = viewerId == null
-                        ? assignments.applyIfCurrent(subjectId, expected, skin)
-                        : assignments.applyForViewerIfCurrent(viewerId, subjectId, expected, skin);
+                boolean applied = assignments.update(viewerId, subjectId, expected, skin);
                 reply(sender, applied
                         ? ChatColor.GREEN + "Skin stored; experimental client refresh may update appearance."
                         : ChatColor.YELLOW + "Alias changed; stale skin request discarded.");

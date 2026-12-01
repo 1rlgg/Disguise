@@ -13,7 +13,7 @@ public final class SkinAssignment {
         this.disguises = Objects.requireNonNull(disguises, "disguises");
     }
 
-    private boolean update(UUID viewerId, UUID playerId, Disguise expected, SkinProperty skin) {
+    public boolean update(UUID viewerId, UUID playerId, Disguise expected, SkinProperty skin) {
         Objects.requireNonNull(playerId, "playerId");
         Objects.requireNonNull(expected, "expected");
         Objects.requireNonNull(skin, "skin");

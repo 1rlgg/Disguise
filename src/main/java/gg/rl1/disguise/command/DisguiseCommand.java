@@ -211,7 +211,10 @@ public final class DisguiseCommand implements CommandExecutor {
     }
 
     private boolean setSkin(CommandSender sender, String[] args, boolean viewerSpecific) {
-        if (!skinLookupAvailable(sender)) return true;
+        if (skins == null) {
+            sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
+            return true;
+        }
         Player viewer = viewerSpecific ? find(sender, args[1]) : null;
         if (viewerSpecific && viewer == null) return true;
         Player target = find(sender, args[viewerSpecific ? 2 : 1]);
@@ -222,12 +225,6 @@ public final class DisguiseCommand implements CommandExecutor {
             else skins.apply(sender, target, source);
         }
         return true;
-    }
-
-    private boolean skinLookupAvailable(CommandSender sender) {
-        if (skins != null) return true;
-        sender.sendMessage(ChatColor.RED + "Skin lookup unavailable.");
-        return false;
     }
 
     private boolean setAlias(CommandSender sender, String[] args) {

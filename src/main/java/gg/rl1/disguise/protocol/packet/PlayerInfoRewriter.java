@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -57,19 +56,18 @@ public final class PlayerInfoRewriter {
                     aliasCounts = aliasCounts(viewerId, knownSubjects);
                 }
                 Integer count = aliasCounts.get(disguise.getName().toLowerCase(Locale.ROOT));
-                if (count != null && count.intValue() > 1) continue;
+                if (count != null && count > 1) continue;
             }
-            if (result == null) result = new ArrayList<PlayerInfoData>(original);
+            if (result == null) result = new ArrayList<>(original);
             WrappedGameProfile profile = new WrappedGameProfile(subjectId, disguise.getName());
-            Optional<SkinProperty> requestedSkin = disguise.getSkin();
-            boolean signedSkin = requestedSkin.isPresent() && requestedSkin.get().isSigned();
+            SkinProperty skin = disguise.getSkin().orElse(null);
+            boolean signedSkin = skin != null && skin.isSigned();
             for (Map.Entry<String, WrappedSignedProperty> entry : originalProfile.getProperties().entries()) {
                 if (!signedSkin || !"textures".equals(entry.getKey())) {
                     profile.getProperties().put(entry.getKey(), entry.getValue());
                 }
             }
             if (signedSkin) {
-                SkinProperty skin = requestedSkin.get();
                 profile.getProperties().put("textures",
                         new WrappedSignedProperty("textures", skin.getValue(), skin.getSignature()));
             }
@@ -80,14 +78,13 @@ public final class PlayerInfoRewriter {
         return result == null ? original : result;
     }
     private Map<String, Integer> aliasCounts(UUID viewerId, Set<UUID> subjects) {
-        Map<String, Integer> counts = new HashMap<String, Integer>();
+        Map<String, Integer> counts = new HashMap<>();
         for (UUID subject : subjects) {
             if (subject == null || subject.equals(viewerId)) continue;
             Disguise disguise = disguises.getDisguiseFor(viewerId, subject).orElse(null);
             if (disguise == null) continue;
             String alias = disguise.getName().toLowerCase(Locale.ROOT);
-            Integer prior = counts.get(alias);
-            counts.put(alias, prior == null ? 1 : prior + 1);
+            counts.merge(alias, 1, Integer::sum);
         }
         return counts;
     }
