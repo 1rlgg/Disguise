@@ -109,7 +109,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         if (viewer.equals(subject)) return;
         boolean currentDisguise = state != null && state.getDisguiseFor(viewer, subject).isPresent();
         if (state != null && !currentDisguise) {
-            if (applied.contains(pair)) enqueueRestoration(viewer, subject);
+            if (applied.contains(pair)) enqueueRestoration(pair);
             return;
         }
         if (currentDisguise) {
