@@ -1,13 +1,12 @@
 package gg.rl1.disguise.render;
 
-import gg.rl1.disguise.render.refresh.RefreshWorkMeter;
 
 import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class RefreshWorkMeterTest {
     @Test public void reportsAveragePeakAndProcessedPairCounts() {
-        RefreshWorkMeter meter = new RefreshWorkMeter();
+        TabListIdentityRenderer.RefreshStats meter = new TabListIdentityRenderer.RefreshStats();
         assertEquals(0, meter.averageMicros());
         meter.record(4, 1000L);
         meter.record(0, 3000L);
@@ -21,8 +20,8 @@ public class RefreshWorkMeterTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void refusesInvalidTime() { new RefreshWorkMeter().record(1, -1); }
+    public void refusesInvalidTime() { new TabListIdentityRenderer.RefreshStats().record(1, -1); }
 
     @Test(expected = IllegalArgumentException.class)
-    public void refusesInvalidCount() { new RefreshWorkMeter().record(-1, 1); }
+    public void refusesInvalidCount() { new TabListIdentityRenderer.RefreshStats().record(-1, 1); }
 }

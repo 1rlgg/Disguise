@@ -8,7 +8,6 @@ import gg.rl1.disguise.protocol.packet.PlayerInfoTabRefresh;
 import gg.rl1.disguise.render.identity.IdentityTransition;
 import gg.rl1.disguise.render.refresh.DeferredRefreshBacklog;
 import gg.rl1.disguise.render.refresh.RefreshRetryLedger;
-import gg.rl1.disguise.render.refresh.RefreshWorkMeter;
 import gg.rl1.disguise.render.restoration.AppliedTabEntries;
 import gg.rl1.disguise.render.restoration.RestorationReconciler;
 import java.lang.reflect.InvocationTargetException;
@@ -35,7 +34,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     private final RefreshRetryLedger retries;
     private final DeferredRefreshBacklog deferred;
     private final RestorationReconciler reconciler = new RestorationReconciler();
-    private final RefreshWorkMeter workMeter = new RefreshWorkMeter();
+    private final RefreshStats stats = new RefreshStats();
     private static final int SHUTDOWN_RESTORE_LIMIT = 256;
     private int ticksSinceReconcile;
     private final DisguiseService state;
@@ -212,10 +211,10 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     public long deferredOverflowCount() { return deferred.overflowCount(); }
     public int pendingRestorationCount() { return pending.pendingRestorations(); }
     public int retryCount() { return retries.size(); }
-    public long measuredFlushes() { return workMeter.flushes(); }
-    public long measuredPairs() { return workMeter.pairs(); }
-    public long averageFlushMicros() { return workMeter.averageMicros(); }
-    public long peakFlushMicros() { return workMeter.peakMicros(); }
+    public long measuredFlushes() { return stats.flushes(); }
+    public long measuredPairs() { return stats.pairs(); }
+    public long averageFlushMicros() { return stats.averageMicros(); }
+    public long peakFlushMicros() { return stats.peakMicros(); }
     public long exhaustedRetryCount() { return retries.exhaustedCount(); }
     public long rejectedRetryCount() { return retries.overflowCount(); }
     public long droppedCosmeticCount() { return pending.droppedCosmetic(); }
@@ -349,7 +348,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         }
 
         deferred.drainTo(pending, 32);
-        workMeter.record(work.size(), Math.max(0L, System.nanoTime() - started));
+        stats.record(work.size(), Math.max(0L, System.nanoTime() - started));
         if (queuesEmpty()) {
             capacityWarning = false;
         }
@@ -395,9 +394,49 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         deferred.clear();
         retries.clear();
         reconciler.reset();
-        workMeter.reset();
+        stats.reset();
         ticksSinceReconcile = 0;
         applied.clear();
         capacityWarning = false;
     }
+
+    static final class RefreshStats {
+        private long flushes;
+        private long totalPairs;
+        private long totalNanos;
+        private long peakNanos;
+
+        public void record(int pairs, long elapsedNanos) {
+            if (pairs < 0 || elapsedNanos < 0) {
+                throw new IllegalArgumentException("Refresh measurements cannot be negative");
+            }
+            flushes++;
+            totalPairs += pairs;
+            totalNanos += elapsedNanos;
+            peakNanos = Math.max(peakNanos, elapsedNanos);
+        }
+
+        public long flushes() {
+            return flushes;
+        }
+
+        public long pairs() {
+            return totalPairs;
+        }
+
+        public long peakMicros() {
+            return peakNanos / 1000L;
+        }
+
+        public long averageMicros() {
+            return flushes == 0 ? 0L : (totalNanos / flushes) / 1000L;
+        }
+        public void reset() {
+            flushes = 0;
+            totalPairs = 0;
+            totalNanos = 0;
+            peakNanos = 0;
+        }
+    }
+
 }
