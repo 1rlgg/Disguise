@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 public final class ObservableDisguiseService implements DisguiseService {
@@ -120,14 +121,10 @@ public final class ObservableDisguiseService implements DisguiseService {
         mutationGuard.run();
         Objects.requireNonNull(viewerId, "viewerId");
         Objects.requireNonNull(disguise, "disguise");
-        boolean online = viewers.get().contains(viewerId);
-        Disguise before = online
-                ? delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null) : null;
-        delegate.setDisguiseFor(viewerId, disguise);
-        if (online) {
-            Disguise after = delegate.getDisguiseFor(viewerId, disguise.getPlayerId()).orElse(null);
-            notifyChange(viewerId, disguise.getPlayerId(), before, after);
-        }
+        updateViewer(viewerId, disguise.getPlayerId(), () -> {
+            delegate.setDisguiseFor(viewerId, disguise);
+            return true;
+        });
     }
 
     @Override public Optional<Disguise> getDisguiseFor(UUID viewerId, UUID subjectId) {
@@ -140,14 +137,18 @@ public final class ObservableDisguiseService implements DisguiseService {
 
     @Override public boolean removeDisguiseFor(UUID viewerId, UUID subjectId) {
         mutationGuard.run();
+        return updateViewer(viewerId, subjectId, () -> delegate.removeDisguiseFor(viewerId, subjectId));
+    }
+
+    private boolean updateViewer(UUID viewerId, UUID subjectId, BooleanSupplier mutation) {
         boolean online = viewers.get().contains(viewerId);
         Disguise before = online ? delegate.getDisguiseFor(viewerId, subjectId).orElse(null) : null;
-        boolean removed = delegate.removeDisguiseFor(viewerId, subjectId);
-        if (removed && online) {
+        boolean changed = mutation.getAsBoolean();
+        if (changed && online) {
             Disguise after = delegate.getDisguiseFor(viewerId, subjectId).orElse(null);
             notifyChange(viewerId, subjectId, before, after);
         }
-        return removed;
+        return changed;
     }
 
     @Override public void clearPlayer(UUID id) {

@@ -103,8 +103,12 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
     public void enqueue(UUID viewer, UUID subject) {
         checkThread();
+        enqueue(new RefreshQueue.Pair(viewer, subject));
+    }
 
-        RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
+    private void enqueue(RefreshQueue.Pair pair) {
+        UUID viewer = pair.getViewer();
+        UUID subject = pair.getSubject();
         if (viewer.equals(subject)) return;
         boolean currentDisguise = isDisguised(viewer, subject);
         if (state != null && !currentDisguise) {
@@ -152,7 +156,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             }
             enqueueRestoration(changedPair);
         } else {
-            enqueue(transition.getViewerId(), transition.getSubjectId());
+            enqueue(changedPair);
         }
     }
 
@@ -183,7 +187,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     public void resync(UUID player, Collection<UUID> onlinePlayers) {
         checkThread();
         for (RefreshQueue.Pair pair : refreshTargets(state, player, onlinePlayers, applied::contains)) {
-            enqueue(pair.getViewer(), pair.getSubject());
+            enqueue(pair);
         }
     }
 

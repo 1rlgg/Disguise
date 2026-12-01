@@ -21,8 +21,7 @@ public final class AsyncSkinService implements AutoCloseable {
     private final SkinCache cache;
     private final SkinFailureBackoff failures;
     private final ThreadPoolExecutor executor;
-    private final Map<UUID, CompletableFuture<SkinProperty>> inFlight =
-            new HashMap<>();
+    private final Map<UUID, CompletableFuture<SkinProperty>> inFlight = new HashMap<>();
     private boolean closed;
 
     public AsyncSkinService(SkinSource source, SkinCache cache, int workers, int queueCapacity) {

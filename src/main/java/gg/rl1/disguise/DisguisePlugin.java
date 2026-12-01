@@ -20,7 +20,6 @@ import gg.rl1.disguise.render.TabListIdentityRenderer;
 import gg.rl1.disguise.skin.AsyncSkinService;
 import gg.rl1.disguise.skin.cache.SkinCache;
 import gg.rl1.disguise.skin.MojangSkinSource;
-import java.util.Collection;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.HashMap;
@@ -82,7 +81,7 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         }
         Consumer<IdentityTransition> renderer = experimentalRefresh
                 ? tabRenderer : this::logIdentityChange;
-        disguises = new ObservableDisguiseService(registry, renderer, this::onlineViewerIds, this::assertMainThread);
+        disguises = new ObservableDisguiseService(registry, renderer, () -> onlineViewers, this::assertMainThread);
         skins = new AsyncSkinService(new MojangSkinSource(3000, 5000),
                 new SkinCache(512, TimeUnit.MINUTES.toNanos(30)), 2, 128);
         skinCommands = new SkinCommandHandler(this, disguises, skins);
@@ -127,10 +126,6 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
                 tabRenderer == null ? 0 : tabRenderer.deferredOverflowCount()).lines();
     }
 
-    private Collection<UUID> onlineViewerIds() {
-        return onlineViewers;
-    }
-
     private void assertMainThread() {
         if (!Bukkit.isPrimaryThread()) {
             throw new IllegalStateException("Disguise mutations require the primary server thread");
@@ -161,7 +156,7 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
             if (player == null || !player.isOnline()) {
                 return;
             }
-            tabRenderer.resync(playerId, onlineViewerIds());
+            tabRenderer.resync(playerId, onlineViewers);
         }, 2L);
         resyncTasks.put(playerId, task);
     }
@@ -219,16 +214,12 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         if (tabRenderer != null) {
             tabRenderer.forget(id);
         }
-        if (spawnPackets != null) {
-            spawnPackets.forget(id);
-        }
+        invalidateSpawns(id);
     }
 
     @Override
     public void onDisable() {
-        for (BukkitTask task : resyncTasks.values()) {
-            task.cancel();
-        }
+        resyncTasks.values().forEach(BukkitTask::cancel);
         resyncTasks.clear();
         onlineViewers.clear();
         if (skinCommands != null) {
