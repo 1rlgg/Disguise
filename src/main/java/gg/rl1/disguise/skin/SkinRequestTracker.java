@@ -106,16 +106,13 @@ public final class SkinRequestTracker {
                 iterator.remove();
             }
         }
-        for (Request request : removed) {
-            request.cancelCallback();
-        }
+        removed.forEach(Request::cancelCallback);
     }
 
     public synchronized void attach(UUID viewer, UUID subject, long token,
                                     CompletableFuture<?> callback) {
         Objects.requireNonNull(callback, "callback");
-        Target target = new Target(viewer, subject);
-        Request request = active.get(target);
+        Request request = active.get(new Target(viewer, subject));
         if (request == null || request.token != token) {
             callback.cancel(false);
             return;
@@ -132,8 +129,6 @@ public final class SkinRequestTracker {
     public synchronized void clear() {
         List<Request> removed = new ArrayList<>(active.values());
         active.clear();
-        for (Request request : removed) {
-            request.cancelCallback();
-        }
+        removed.forEach(Request::cancelCallback);
     }
 }

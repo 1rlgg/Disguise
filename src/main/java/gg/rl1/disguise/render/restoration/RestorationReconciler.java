@@ -33,7 +33,6 @@ public final class RestorationReconciler {
         int from = offset % size;
         List<RefreshQueue.Pair> restore = new ArrayList<>();
 
-        // Avoid copying the entire collection when only a few entries are checked.
         if (applied instanceof List && applied instanceof RandomAccess) {
             List<RefreshQueue.Pair> indexed = (List<RefreshQueue.Pair>) applied;
             for (int i = 0; i < count; i++) {
@@ -69,9 +68,7 @@ public final class RestorationReconciler {
                 ? (Set<RefreshQueue.Pair>) applied : new LinkedHashSet<>(applied);
         LinkedHashSet<RefreshQueue.Pair> result = new LinkedHashSet<>();
         for (RefreshQueue.Pair pair : urgent) {
-            if (result.size() >= limit) {
-                break;
-            }
+            if (result.size() >= limit) break;
             if (eligible.contains(pair)) {
                 result.add(pair);
             }

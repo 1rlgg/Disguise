@@ -97,12 +97,9 @@ public final class SkinCommandHandler {
     private void finishLookup(CommandSender sender, UUID viewerId, UUID subjectId, UUID sourceId,
                                 Disguise expected, SkinProperty skin,
                                 Throwable error, long token) {
-        if (!plugin.isEnabled()) {
-            requests.finish(viewerId, subjectId, token);
-            return;
-        }
         if (!requests.isCurrent(viewerId, subjectId, token)) return;
         try {
+            if (!plugin.isEnabled()) return;
             Player currentSubject = Bukkit.getPlayer(subjectId);
             Player viewer = viewerId == null ? null : Bukkit.getPlayer(viewerId);
             if (currentSubject == null || !currentSubject.isOnline()

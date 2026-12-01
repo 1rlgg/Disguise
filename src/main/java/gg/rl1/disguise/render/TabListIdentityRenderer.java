@@ -26,6 +26,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public final class TabListIdentityRenderer implements Consumer<IdentityTransition> {
+    private static final int SHUTDOWN_RESTORE_LIMIT = 256;
     private final PlayerInfoTabRefresh transport;
     private final Logger logger;
     private final RefreshQueue pending;
@@ -35,7 +36,6 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     private final DeferredRefreshBacklog deferred;
     private final RestorationReconciler reconciler = new RestorationReconciler();
     private final RefreshStats stats = new RefreshStats();
-    private static final int SHUTDOWN_RESTORE_LIMIT = 256;
     private int ticksSinceReconcile;
     private final DisguiseService state;
     private final LegacyEntityRefresh entityRefresh;
@@ -86,7 +86,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         checkThread();
         Objects.requireNonNull(viewer, "viewer");
         Objects.requireNonNull(subject, "subject");
-        boolean current = state != null && state.getDisguiseFor(viewer, subject).isPresent();
+        boolean current = isDisguised(viewer, subject);
         if (!manualRestorationAllowed(applied.contains(viewer, subject),
                 current, viewer.equals(subject))) return false;
         RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
@@ -106,7 +106,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
         RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
         if (viewer.equals(subject)) return;
-        boolean currentDisguise = state != null && state.getDisguiseFor(viewer, subject).isPresent();
+        boolean currentDisguise = isDisguised(viewer, subject);
         if (state != null && !currentDisguise) {
             if (applied.contains(pair)) enqueueRestoration(pair);
             return;
@@ -263,6 +263,10 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         }
     }
 
+    private boolean isDisguised(UUID viewer, UUID subject) {
+        return state != null && state.getDisguiseFor(viewer, subject).isPresent();
+    }
+
     private static boolean canRefresh(Player viewer, Player subject) {
         return viewer != null && subject != null && viewer.isOnline() && subject.isOnline()
                 && !viewer.equals(subject) && viewer.canSee(subject);
@@ -281,8 +285,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             return;
         }
 
-        boolean currentDisguise = state != null
-                && state.getDisguiseFor(pair.getViewer(), pair.getSubject()).isPresent();
+        boolean currentDisguise = isDisguised(pair.getViewer(), pair.getSubject());
         if (state != null && !currentDisguise && !applied.contains(pair)) {
             retries.succeeded(pair);
             return;
