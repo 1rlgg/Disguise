@@ -31,15 +31,14 @@ public final class RefreshRetryLedger {
         if (terminal.contains(pair)) {
             return false;
         }
-        Integer prior = failures.get(pair);
-        int previous = prior == null ? 0 : prior;
+        int previous = failures.getOrDefault(pair, 0);
         if (previous >= maxRetries) {
             failures.remove(pair);
             exhausted++;
             rememberExhausted(pair);
             return false;
         }
-        if (prior == null && failures.size() >= capacity) {
+        if (!failures.containsKey(pair) && failures.size() >= capacity) {
             overflow++;
             return false;
         }

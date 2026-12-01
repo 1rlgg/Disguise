@@ -50,9 +50,6 @@ public final class RefreshQueue {
     }
 
     public boolean offer(UUID viewer, UUID subject) {
-        Objects.requireNonNull(viewer, "viewer");
-        Objects.requireNonNull(subject, "subject");
-        if (viewer.equals(subject)) return true;
         return offer(new Pair(viewer, subject));
     }
 
@@ -75,10 +72,8 @@ public final class RefreshQueue {
     public boolean offerRestoration(UUID viewer, UUID subject,
                                     Consumer<Pair> onCosmeticEvicted) {
         Objects.requireNonNull(onCosmeticEvicted, "onCosmeticEvicted");
-        Objects.requireNonNull(viewer, "viewer");
-        Objects.requireNonNull(subject, "subject");
-        if (viewer.equals(subject)) return true;
         Pair pair = new Pair(viewer, subject);
+        if (viewer.equals(subject)) return true;
         if (urgent.contains(pair)) return true;
         if (normal.remove(pair)) {
             urgent.add(pair);

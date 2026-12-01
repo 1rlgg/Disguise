@@ -79,7 +79,8 @@ public final class DisguiseCommand implements CommandExecutor {
             return true;
         }
 
-        switch (args[0].toLowerCase(Locale.ROOT)) {
+        String action = args[0].toLowerCase(Locale.ROOT);
+        switch (action) {
             case "reset":
                 if (args.length != 1) break;
                 if (skins != null) skins.clearPending();
@@ -124,7 +125,7 @@ public final class DisguiseCommand implements CommandExecutor {
                 }
                 return true;
             case "view":
-                if (args.length == 4) return viewerAlias(sender, args);
+                if (args.length == 4) return viewerAlias(sender, args, action);
                 break;
             case "unview":
             case "viewstatus":
@@ -137,8 +138,7 @@ public final class DisguiseCommand implements CommandExecutor {
         return true;
     }
 
-    private boolean viewerAlias(CommandSender sender, String[] args) {
-        String action = args[0].toLowerCase(Locale.ROOT);
+    private boolean viewerAlias(CommandSender sender, String[] args, String action) {
         Player viewer = find(sender, args[1]);
         Player target = find(sender, args[2]);
         if (viewer == null || target == null) {

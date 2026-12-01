@@ -31,8 +31,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     private final Logger logger;
     private final RefreshQueue pending;
     private final AppliedTabEntries applied = new AppliedTabEntries();
-    private final Set<RefreshQueue.Pair> manualRestores =
-            new HashSet<>();
+    private final Set<RefreshQueue.Pair> manualRestores = new HashSet<>();
     private final RefreshRetryLedger retries;
     private final DeferredRefreshBacklog deferred;
     private final RestorationReconciler reconciler = new RestorationReconciler();
@@ -93,7 +92,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
                 current, viewer.equals(subject))) return false;
         RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
         retries.succeeded(pair);
-        if (!enqueueRestoration(viewer, subject)) return false;
+        if (!enqueueRestoration(pair)) return false;
         manualRestores.add(pair);
         return true;
     }
@@ -124,10 +123,10 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         }
     }
 
-    private boolean enqueueRestoration(UUID viewer, UUID subject) {
-        boolean admitted = pending.offerRestoration(viewer, subject, deferred::offer);
+    private boolean enqueueRestoration(RefreshQueue.Pair pair) {
+        boolean admitted = pending.offerRestoration(pair.getViewer(), pair.getSubject(), deferred::offer);
         if (admitted) {
-            deferred.cancel(viewer, subject);
+            deferred.cancel(pair);
         }
         return admitted;
     }
@@ -152,7 +151,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
                 deferred.cancel(changedPair);
                 return;
             }
-            enqueueRestoration(transition.getViewerId(), transition.getSubjectId());
+            enqueueRestoration(changedPair);
         } else {
             enqueue(transition.getViewerId(), transition.getSubjectId());
         }
@@ -261,7 +260,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             Player subject = Bukkit.getPlayer(candidate.getSubject());
             return canRefresh(viewer, subject);
         }, 128)) {
-            enqueueRestoration(pair.getViewer(), pair.getSubject());
+            enqueueRestoration(pair);
         }
     }
 
@@ -315,7 +314,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         if (!retries.shouldRetry(pair)) return false;
         boolean queued;
         if (restore) {
-            queued = enqueueRestoration(pair.getViewer(), pair.getSubject());
+            queued = enqueueRestoration(pair);
             if (queued && manualRestore) manualRestores.add(pair);
         } else {
             queued = pending.offer(pair) || deferred.offer(pair);

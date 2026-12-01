@@ -22,7 +22,7 @@ public final class AsyncSkinService implements AutoCloseable {
     private final SkinFailureBackoff failures;
     private final ThreadPoolExecutor executor;
     private final Map<UUID, CompletableFuture<SkinProperty>> inFlight =
-            new HashMap<UUID, CompletableFuture<SkinProperty>>();
+            new HashMap<>();
     private boolean closed;
 
     public AsyncSkinService(SkinSource source, SkinCache cache, int workers, int queueCapacity) {
@@ -59,7 +59,7 @@ public final class AsyncSkinService implements AutoCloseable {
             }
             CompletableFuture<SkinProperty> existing = inFlight.get(id);
             if (existing != null) {
-                return existing.thenApply(value -> value);
+                return detached(existing);
             }
             if (failures.blocked(id)) {
                 return failed(new IllegalStateException("Skin lookup temporarily unavailable; retry shortly"));
@@ -76,7 +76,7 @@ public final class AsyncSkinService implements AutoCloseable {
             }
             shared.completeExceptionally(ex);
         }
-        return shared.thenApply(value -> value);
+        return detached(shared);
     }
 
     private void resolve(UUID id, CompletableFuture<SkinProperty> shared) {
@@ -121,6 +121,11 @@ public final class AsyncSkinService implements AutoCloseable {
         }
     }
 
+    private static <T> CompletableFuture<T> detached(CompletableFuture<T> future) {
+        // Cancelling one caller must not cancel a shared lookup.
+        return future.thenApply(value -> value);
+    }
+
     private static <T> CompletableFuture<T> failed(Throwable failure) {
         CompletableFuture<T> future = new CompletableFuture<>();
         future.completeExceptionally(failure);
@@ -141,7 +146,7 @@ public final class AsyncSkinService implements AutoCloseable {
         synchronized (this) {
             if (closed) return;
             closed = true;
-            pending = new ArrayList<CompletableFuture<SkinProperty>>(inFlight.values());
+            pending = new ArrayList<>(inFlight.values());
             inFlight.clear();
             cache.clear();
             failures.clear();
