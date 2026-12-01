@@ -35,7 +35,7 @@ public final class ObservableDisguiseService implements DisguiseService {
         this.mutationGuard = Objects.requireNonNull(mutationGuard, "mutationGuard");
     }
 
-    private void refreshAliasNeighbours(UUID viewer, UUID changedSubject,
+    private void refreshConflictingAliases(UUID viewer, UUID changedSubject,
                                         Disguise before, Disguise after) {
         String oldName = before == null ? null : before.getName();
         String newName = after == null ? null : after.getName();
@@ -68,9 +68,9 @@ public final class ObservableDisguiseService implements DisguiseService {
         }
     }
 
-    private void update(UUID subject, Runnable mutation) {
+    private void updateGlobal(UUID subject, Runnable mutation) {
         Collection<UUID> onlineViewers = viewers.get();
-        Map<UUID, Disguise> previous = new LinkedHashMap<UUID, Disguise>();
+        Map<UUID, Disguise> previous = new LinkedHashMap<>();
         for (UUID viewer : onlineViewers) {
             if (!subject.equals(viewer)) {
                 previous.put(viewer, delegate.getDisguiseFor(viewer, subject).orElse(null));
@@ -102,7 +102,7 @@ public final class ObservableDisguiseService implements DisguiseService {
     @Override public void setDisguise(Disguise disguise) {
         mutationGuard.run();
         Objects.requireNonNull(disguise, "disguise");
-        update(disguise.getPlayerId(), () -> delegate.setDisguise(disguise));
+        updateGlobal(disguise.getPlayerId(), () -> delegate.setDisguise(disguise));
     }
 
     @Override public Optional<Disguise> getDisguise(UUID playerId) { return delegate.getDisguise(playerId); }
@@ -113,7 +113,7 @@ public final class ObservableDisguiseService implements DisguiseService {
         if (!delegate.getDisguise(playerId).isPresent()) {
             return false;
         }
-        update(playerId, () -> delegate.removeDisguise(playerId));
+        updateGlobal(playerId, () -> delegate.removeDisguise(playerId));
         return true;
     }
 
@@ -157,14 +157,14 @@ public final class ObservableDisguiseService implements DisguiseService {
         Objects.requireNonNull(id, "id");
 
         Collection<UUID> onlineViewers = viewers.get();
-        Map<UUID, Disguise> beforeSubject = new LinkedHashMap<UUID, Disguise>();
+        Map<UUID, Disguise> beforeSubject = new LinkedHashMap<>();
         for (UUID viewer : onlineViewers) {
             Disguise previous = delegate.getDisguiseFor(viewer, id).orElse(null);
             if (previous != null) {
                 beforeSubject.put(viewer, previous);
             }
         }
-        Map<UUID, Disguise> beforeViewer = new LinkedHashMap<UUID, Disguise>();
+        Map<UUID, Disguise> beforeViewer = new LinkedHashMap<>();
         if (onlineViewers.contains(id)) {
             for (UUID subject : delegate.subjectIds()) {
                 if (!subject.equals(id)) {
@@ -189,8 +189,8 @@ public final class ObservableDisguiseService implements DisguiseService {
 
     @Override public void clear() {
         mutationGuard.run();
-        Collection<UUID> recipients = new ArrayList<UUID>(viewers.get());
-        List<IdentityTransition> restorations = new ArrayList<IdentityTransition>();
+        Collection<UUID> recipients = new ArrayList<>(viewers.get());
+        List<IdentityTransition> restorations = new ArrayList<>();
         for (UUID subject : delegate.subjectIds()) {
             for (UUID viewer : recipients) {
                 Disguise previous = delegate.getDisguiseFor(viewer, subject).orElse(null);

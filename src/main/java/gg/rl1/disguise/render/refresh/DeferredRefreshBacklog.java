@@ -40,13 +40,9 @@ public final class DeferredRefreshBacklog {
         if (maxPerTick < 1) {
             throw new IllegalArgumentException("maxPerTick must be positive");
         }
-        if (deferred.isEmpty()) {
-            return 0;
-        }
         int moved = 0;
-        int inspected = 0;
         Iterator<RefreshQueue.Pair> iter = deferred.iterator();
-        while (iter.hasNext() && inspected++ < maxPerTick) {
+        for (int inspected = 0; iter.hasNext() && inspected < maxPerTick; inspected++) {
             RefreshQueue.Pair pair = iter.next();
             if (queue.contains(pair)) {
                 iter.remove();

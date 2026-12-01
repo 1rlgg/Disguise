@@ -114,11 +114,10 @@ public final class AsyncSkinService implements AutoCloseable {
 
         if (stopped) {
             shared.completeExceptionally(new IllegalStateException("Skin service closed"));
-        } else if (failure != null) {
-            shared.completeExceptionally(failure);
-        } else {
-            shared.complete(skin);
+            return;
         }
+        if (failure != null) shared.completeExceptionally(failure);
+        else shared.complete(skin);
     }
 
     private static <T> CompletableFuture<T> detached(CompletableFuture<T> future) {

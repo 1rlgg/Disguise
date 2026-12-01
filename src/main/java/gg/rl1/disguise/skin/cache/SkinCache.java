@@ -1,7 +1,6 @@
 package gg.rl1.disguise.skin.cache;
 
 import gg.rl1.disguise.api.SkinProperty;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,7 +21,7 @@ public final class SkinCache {
     private final long ttlNanos;
     private final LongSupplier ticker;
     private final LinkedHashMap<UUID, Entry> entries =
-            new LinkedHashMap<UUID, Entry>(16, 0.75f, true);
+            new LinkedHashMap<>(16, 0.75f, true);
 
     public SkinCache(int maxEntries, long ttlNanos) {
         this(maxEntries, ttlNanos, System::nanoTime);
@@ -52,9 +51,7 @@ public final class SkinCache {
         entries.put(id, new Entry(skin, now));
         purgeExpired(now);
         while (entries.size() > maxEntries) {
-            Iterator<UUID> oldest = entries.keySet().iterator();
-            oldest.next();
-            oldest.remove();
+            entries.remove(entries.keySet().iterator().next());
         }
     }
 

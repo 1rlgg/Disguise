@@ -68,7 +68,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         this.entityRefresh = entityRefresh;
     }
 
-    private void assertPrimaryThread() {
+    private void checkThread() {
         if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Refresh requires primary thread");
     }
 
@@ -84,7 +84,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     }
 
     public boolean requestOriginalRestoration(UUID viewer, UUID subject) {
-        assertPrimaryThread();
+        checkThread();
         Objects.requireNonNull(viewer, "viewer");
         Objects.requireNonNull(subject, "subject");
         boolean current = state != null && state.getDisguiseFor(viewer, subject).isPresent();
@@ -98,12 +98,12 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     }
 
     public boolean wasApplied(UUID viewer, UUID subject) {
-        assertPrimaryThread();
+        checkThread();
         return applied.contains(viewer, subject);
     }
 
     public void enqueue(UUID viewer, UUID subject) {
-        assertPrimaryThread();
+        checkThread();
 
         RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
         if (viewer.equals(subject)) return;
@@ -137,7 +137,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     }
 
     public void render(IdentityTransition transition) {
-        assertPrimaryThread();
+        checkThread();
 
         RefreshQueue.Pair changedPair = new RefreshQueue.Pair(
                 transition.getViewerId(), transition.getSubjectId());
@@ -182,24 +182,24 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     }
 
     public void resync(UUID player, Collection<UUID> onlinePlayers) {
-        assertPrimaryThread();
+        checkThread();
         for (RefreshQueue.Pair pair : refreshTargets(state, player, onlinePlayers, applied::contains)) {
             enqueue(pair.getViewer(), pair.getSubject());
         }
     }
 
     public void refreshViewer(UUID viewerId, Collection<UUID> subjects) {
-        assertPrimaryThread();
+        checkThread();
         for (UUID subject : subjects) enqueue(viewerId, subject);
     }
 
     public void refreshSubject(UUID subjectId, Collection<UUID> viewers) {
-        assertPrimaryThread();
+        checkThread();
         for (UUID viewer : viewers) enqueue(viewer, subjectId);
     }
 
     public void forget(UUID id) {
-        assertPrimaryThread();
+        checkThread();
         pending.forget(id);
         manualRestores.removeIf(pair -> pair.involves(id));
         deferred.forget(id);
@@ -242,7 +242,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         }
     }
 
-    private void reconcileRestorations() {
+    private void queueMissingRestores() {
         if (state == null || applied.size() == 0) {
             ticksSinceReconcile = 0;
             return;
@@ -269,7 +269,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
                 && !viewer.equals(subject) && viewer.canSee(subject);
     }
 
-    private void processRefresh(RefreshQueue.Pair pair) {
+    private void refresh(RefreshQueue.Pair pair) {
         boolean manualRestore = manualRestores.remove(pair);
         if (retries.suppressed(pair)) {
             return;
@@ -323,11 +323,15 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         return queued;
     }
 
-    public void flush(int maxPerTick) {
-        assertPrimaryThread();
-        reconcileRestorations();
+    private boolean queuesEmpty() {
+        return pending.size() == 0 && deferred.size() == 0;
+    }
 
-        if (pending.size() == 0 && deferred.size() == 0) {
+    public void flush(int maxPerTick) {
+        checkThread();
+        queueMissingRestores();
+
+        if (queuesEmpty()) {
             capacityWarning = false;
             return;
         }
@@ -341,7 +345,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
         List<RefreshQueue.Pair> work = pending.poll(batchSize);
         for (RefreshQueue.Pair pair : work) {
-            processRefresh(pair);
+            refresh(pair);
         }
 
         deferred.drainTo(pending, 32);
@@ -352,7 +356,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     }
 
     public void restoreApplied() {
-        assertPrimaryThread();
+        checkThread();
         int restored = 0;
         int failed = 0;
         int unavailable = 0;
@@ -385,7 +389,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     }
 
     public void clear() {
-        assertPrimaryThread();
+        checkThread();
         pending.clear();
         manualRestores.clear();
         deferred.clear();

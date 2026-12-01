@@ -31,14 +31,14 @@ public final class SkinCommandHandler {
     }
 
     public void apply(CommandSender sender, Player subject, UUID source) {
-        applyInternal(sender, null, subject, source);
+        requestSkin(sender, null, subject, source);
     }
 
     public void applyForViewer(CommandSender sender, Player viewer, Player subject, UUID source) {
-        applyInternal(sender, Objects.requireNonNull(viewer, "viewer").getUniqueId(), subject, source);
+        requestSkin(sender, Objects.requireNonNull(viewer, "viewer").getUniqueId(), subject, source);
     }
 
-    private void applyInternal(CommandSender sender, UUID viewerId, Player subject, UUID sourceId) {
+    private void requestSkin(CommandSender sender, UUID viewerId, Player subject, UUID sourceId) {
         Objects.requireNonNull(sender, "sender");
         Objects.requireNonNull(subject, "subject");
         Objects.requireNonNull(sourceId, "sourceId");
@@ -75,7 +75,7 @@ public final class SkinCommandHandler {
                 requests.finish(viewerId, subjectId, token);
                 return;
             }
-            Runnable completion = () -> completeLookup(
+            Runnable completion = () -> finishLookup(
                     sender, viewerId, subjectId, sourceId, expected, skin, error, token);
             if (Bukkit.isPrimaryThread()) {
                 completion.run();
@@ -94,7 +94,7 @@ public final class SkinCommandHandler {
         requests.attach(viewerId, subjectId, token, callback);
     }
 
-    private void completeLookup(CommandSender sender, UUID viewerId, UUID subjectId, UUID sourceId,
+    private void finishLookup(CommandSender sender, UUID viewerId, UUID subjectId, UUID sourceId,
                                 Disguise expected, SkinProperty skin,
                                 Throwable error, long token) {
         if (!plugin.isEnabled()) {

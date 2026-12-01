@@ -2,7 +2,6 @@ package gg.rl1.disguise.render.refresh;
 
 import gg.rl1.disguise.render.RefreshQueue;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
@@ -38,7 +37,7 @@ public final class RefreshRetryLedger {
             rememberExhausted(pair);
             return false;
         }
-        if (!failures.containsKey(pair) && failures.size() >= capacity) {
+        if (previous == 0 && failures.size() >= capacity) {
             overflow++;
             return false;
         }
@@ -48,9 +47,7 @@ public final class RefreshRetryLedger {
 
     private void rememberExhausted(RefreshQueue.Pair pair) {
         if (terminal.size() >= capacity) {
-            Iterator<RefreshQueue.Pair> oldest = terminal.iterator();
-            oldest.next();
-            oldest.remove();
+            terminal.remove(terminal.iterator().next());
         }
         terminal.add(pair);
     }

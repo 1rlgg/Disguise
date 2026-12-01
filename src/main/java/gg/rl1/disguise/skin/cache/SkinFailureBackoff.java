@@ -1,6 +1,5 @@
 package gg.rl1.disguise.skin.cache;
 
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Objects;
 import java.util.UUID;
@@ -40,9 +39,7 @@ public final class SkinFailureBackoff {
         purgeExpired();
         failures.put(id, clock.getAsLong());
         while (failures.size() > capacity) {
-            Iterator<UUID> oldest = failures.keySet().iterator();
-            oldest.next();
-            oldest.remove();
+            failures.remove(failures.keySet().iterator().next());
         }
     }
 
