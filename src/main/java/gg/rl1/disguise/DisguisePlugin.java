@@ -16,8 +16,6 @@ import gg.rl1.disguise.protocol.packet.PlayerInfoTabRefresh;
 import gg.rl1.disguise.protocol.spawn.SpawnPacketObserver;
 import gg.rl1.disguise.protocol.spawn.TrackedSpawnPackets;
 import gg.rl1.disguise.render.identity.IdentityTransition;
-import gg.rl1.disguise.render.RefreshQueue;
-import gg.rl1.disguise.render.RefreshTargetPlanner;
 import gg.rl1.disguise.render.TabListIdentityRenderer;
 import gg.rl1.disguise.skin.AsyncSkinService;
 import gg.rl1.disguise.skin.cache.SkinCache;
@@ -51,10 +49,9 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
     private SkinCommandHandler skinCommands;
     private ProtocolManager packets;
     private TabListIdentityRenderer tabRenderer;
-    private RefreshTargetPlanner refreshPlanner;
     private TrackedSpawnPackets spawnPackets;
-    private final Map<UUID, BukkitTask> resyncTasks = new HashMap<UUID, BukkitTask>();
-    private final Set<UUID> onlineViewers = new LinkedHashSet<UUID>();
+    private final Map<UUID, BukkitTask> resyncTasks = new HashMap<>();
+    private final Set<UUID> onlineViewers = new LinkedHashSet<>();
 
     @Override
     public void onEnable() {
@@ -82,7 +79,6 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
                 world = new LegacyEntityRefresh(packets, tab, spawnPackets, registry);
             }
             tabRenderer = new TabListIdentityRenderer(tab, getLogger(), 2048, registry, world);
-            refreshPlanner = new RefreshTargetPlanner(registry);
         }
         Consumer<IdentityTransition> renderer = experimentalRefresh
                 ? tabRenderer : this::logIdentityChange;
@@ -158,17 +154,14 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
         cancelResync(playerId);
         BukkitTask task = Bukkit.getScheduler().runTaskLater(this, () -> {
             resyncTasks.remove(playerId);
-            if (tabRenderer == null || refreshPlanner == null || !isEnabled()) {
+            if (tabRenderer == null || !isEnabled()) {
                 return;
             }
             Player player = Bukkit.getPlayer(playerId);
             if (player == null || !player.isOnline()) {
                 return;
             }
-            for (RefreshQueue.Pair pair : refreshPlanner.around(playerId, onlineViewerIds(),
-                    candidate -> tabRenderer.wasApplied(candidate.getViewer(), candidate.getSubject()))) {
-                tabRenderer.enqueue(pair.getViewer(), pair.getSubject());
-            }
+            tabRenderer.resync(playerId, onlineViewerIds());
         }, 2L);
         resyncTasks.put(playerId, task);
     }
@@ -254,7 +247,6 @@ public final class DisguisePlugin extends JavaPlugin implements Listener {
             tabRenderer.clear();
         }
         tabRenderer = null;
-        refreshPlanner = null;
         if (packets != null) packets.removePacketListeners(this);
         packets = null;
         if (spawnPackets != null) spawnPackets.clear();

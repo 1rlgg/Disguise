@@ -11,7 +11,7 @@ public final class SkinFailureBackoff {
     private final int capacity;
     private final long durationNanos;
     private final LongSupplier clock;
-    private final LinkedHashMap<UUID, Long> failures = new LinkedHashMap<UUID, Long>(16, 0.75f, true);
+    private final LinkedHashMap<UUID, Long> failures = new LinkedHashMap<>(16, 0.75f, true);
 
     public SkinFailureBackoff(int capacity, long durationNanos, LongSupplier clock) {
         if (capacity < 1 || durationNanos < 1) throw new IllegalArgumentException("Invalid backoff limits");
@@ -28,7 +28,7 @@ public final class SkinFailureBackoff {
         Objects.requireNonNull(id, "id");
         Long since = failures.get(id);
         if (since == null) return false;
-        if (clock.getAsLong() - since.longValue() >= durationNanos) {
+        if (clock.getAsLong() - since >= durationNanos) {
             failures.remove(id);
             return false;
         }
@@ -58,7 +58,7 @@ public final class SkinFailureBackoff {
     private void purgeExpired() {
         long now = clock.getAsLong();
         failures.entrySet().removeIf(entry ->
-                now - entry.getValue().longValue() >= durationNanos);
+                now - entry.getValue() >= durationNanos);
     }
     public synchronized void clear() { failures.clear(); }
 }

@@ -65,7 +65,8 @@ public final class RestorationReconciler {
         if (limit < 1) {
             throw new IllegalArgumentException("limit must be positive");
         }
-        Set<RefreshQueue.Pair> eligible = new LinkedHashSet<>(applied);
+        Set<RefreshQueue.Pair> eligible = applied instanceof Set
+                ? (Set<RefreshQueue.Pair>) applied : new LinkedHashSet<>(applied);
         LinkedHashSet<RefreshQueue.Pair> result = new LinkedHashSet<>();
         for (RefreshQueue.Pair pair : urgent) {
             if (result.size() >= limit) {

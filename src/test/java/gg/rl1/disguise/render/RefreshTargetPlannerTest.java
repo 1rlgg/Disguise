@@ -12,7 +12,7 @@ public class RefreshTargetPlannerTest {
     @Test public void doesNotRefreshUnrelatedPlayers() {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID joining = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID();
-        assertTrue(new RefreshTargetPlanner(registry).around(joining, Arrays.asList(joining, a, b), pair -> false).isEmpty());
+        assertTrue(TabListIdentityRenderer.refreshTargets(registry, joining, Arrays.asList(joining, a, b), pair -> false).isEmpty());
     }
 
     @Test public void includesBothDirectionsOnlyWhenDisguised() {
@@ -20,8 +20,7 @@ public class RefreshTargetPlannerTest {
         UUID joining = UUID.randomUUID(), other = UUID.randomUUID(), irrelevant = UUID.randomUUID();
         registry.setDisguise(new Disguise(other, "AliasOne"));
         registry.setDisguiseFor(other, new Disguise(joining, "AliasTwo"));
-        Collection<RefreshQueue.Pair> planned = new RefreshTargetPlanner(registry)
-                .around(joining, Arrays.asList(joining, other, irrelevant, other), pair -> false);
+        Collection<RefreshQueue.Pair> planned = TabListIdentityRenderer.refreshTargets(registry, joining, Arrays.asList(joining, other, irrelevant, other), pair -> false);
         assertEquals(2, planned.size());
         assertTrue(planned.contains(new RefreshQueue.Pair(joining, other)));
         assertTrue(planned.contains(new RefreshQueue.Pair(other, joining)));
@@ -31,7 +30,7 @@ public class RefreshTargetPlannerTest {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID joining = UUID.randomUUID(), other = UUID.randomUUID(), unrelated = UUID.randomUUID();
         RefreshQueue.Pair toRestore = new RefreshQueue.Pair(other, joining);
-        Collection<RefreshQueue.Pair> planned = new RefreshTargetPlanner(registry).around(
+        Collection<RefreshQueue.Pair> planned = TabListIdentityRenderer.refreshTargets(registry, 
                 joining, Arrays.asList(other, unrelated), toRestore::equals);
         assertEquals(1, planned.size());
         assertTrue(planned.contains(toRestore));
@@ -41,7 +40,7 @@ public class RefreshTargetPlannerTest {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID joining = UUID.randomUUID(), other = UUID.randomUUID();
         registry.setDisguise(new Disguise(other, "GlobalAlias"));
-        assertTrue(new RefreshTargetPlanner(registry).around(joining, Arrays.asList(other), pair -> false)
+        assertTrue(TabListIdentityRenderer.refreshTargets(registry, joining, Arrays.asList(other), pair -> false)
                 .contains(new RefreshQueue.Pair(joining, other)));
     }
 }

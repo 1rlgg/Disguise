@@ -15,6 +15,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.function.Predicate;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -153,6 +155,37 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             enqueueRestoration(transition.getViewerId(), transition.getSubjectId());
         } else {
             enqueue(transition.getViewerId(), transition.getSubjectId());
+        }
+    }
+
+    static Collection<RefreshQueue.Pair> refreshTargets(DisguiseService disguises, UUID changedPlayer, Collection<UUID> onlinePlayers,
+                                                Predicate<RefreshQueue.Pair> previouslyApplied) {
+        Objects.requireNonNull(previouslyApplied, "previouslyApplied");
+        Objects.requireNonNull(changedPlayer, "changedPlayer");
+        Objects.requireNonNull(onlinePlayers, "onlinePlayers");
+        Set<RefreshQueue.Pair> targets = new LinkedHashSet<>();
+        for (UUID other : onlinePlayers) {
+            if (other == null || other.equals(changedPlayer)) {
+                continue;
+            }
+            RefreshQueue.Pair asViewer = new RefreshQueue.Pair(changedPlayer, other);
+            RefreshQueue.Pair asSubject = new RefreshQueue.Pair(other, changedPlayer);
+            if (disguises.getDisguiseFor(changedPlayer, other).isPresent()
+                    || previouslyApplied.test(asViewer)) {
+                targets.add(asViewer);
+            }
+            if (disguises.getDisguiseFor(other, changedPlayer).isPresent()
+                    || previouslyApplied.test(asSubject)) {
+                targets.add(asSubject);
+            }
+        }
+        return targets;
+    }
+
+    public void resync(UUID player, Collection<UUID> onlinePlayers) {
+        assertPrimaryThread();
+        for (RefreshQueue.Pair pair : refreshTargets(state, player, onlinePlayers, applied::contains)) {
+            enqueue(pair.getViewer(), pair.getSubject());
         }
     }
 
