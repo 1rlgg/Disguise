@@ -350,7 +350,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
         deferred.drainTo(pending, 32);
         workMeter.record(work.size(), Math.max(0L, System.nanoTime() - started));
-        if (pending.size() == 0 && deferred.size() == 0) {
+        if (queuesEmpty()) {
             capacityWarning = false;
         }
     }
