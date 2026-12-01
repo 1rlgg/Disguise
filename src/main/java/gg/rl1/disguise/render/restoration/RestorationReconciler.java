@@ -31,7 +31,7 @@ public final class RestorationReconciler {
         int size = applied.size();
         int count = Math.min(maxInspect, size);
         int from = offset % size;
-        List<RefreshQueue.Pair> restore = new ArrayList<RefreshQueue.Pair>();
+        List<RefreshQueue.Pair> restore = new ArrayList<>();
 
         // Avoid copying the entire collection when only a few entries are checked.
         if (applied instanceof List && applied instanceof RandomAccess) {
@@ -65,8 +65,8 @@ public final class RestorationReconciler {
         if (limit < 1) {
             throw new IllegalArgumentException("limit must be positive");
         }
-        Set<RefreshQueue.Pair> eligible = new LinkedHashSet<RefreshQueue.Pair>(applied);
-        LinkedHashSet<RefreshQueue.Pair> result = new LinkedHashSet<RefreshQueue.Pair>();
+        Set<RefreshQueue.Pair> eligible = new LinkedHashSet<>(applied);
+        LinkedHashSet<RefreshQueue.Pair> result = new LinkedHashSet<>();
         for (RefreshQueue.Pair pair : urgent) {
             if (result.size() >= limit) {
                 break;
@@ -81,7 +81,7 @@ public final class RestorationReconciler {
             }
             result.add(pair);
         }
-        return Collections.unmodifiableList(new ArrayList<RefreshQueue.Pair>(result));
+        return Collections.unmodifiableList(new ArrayList<>(result));
     }
 
     public static int omitted(int total, int limit) {

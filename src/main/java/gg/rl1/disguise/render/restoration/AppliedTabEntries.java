@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class AppliedTabEntries {
-    private final Set<RefreshQueue.Pair> applied = new LinkedHashSet<RefreshQueue.Pair>();
+    private final Set<RefreshQueue.Pair> applied = new LinkedHashSet<>();
     private Set<RefreshQueue.Pair> cachedSnapshot;
     private List<RefreshQueue.Pair> cachedScan;
 
@@ -36,8 +36,7 @@ public final class AppliedTabEntries {
 
     public void forget(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
-        if (applied.removeIf(pair -> pair.getViewer().equals(playerId)
-                || pair.getSubject().equals(playerId))) {
+        if (applied.removeIf(pair -> pair.involves(playerId))) {
             invalidateSnapshots();
         }
     }
@@ -46,7 +45,7 @@ public final class AppliedTabEntries {
         if (cachedSnapshot == null) {
             cachedSnapshot = applied.isEmpty()
                     ? Collections.emptySet()
-                    : Collections.unmodifiableSet(new LinkedHashSet<RefreshQueue.Pair>(applied));
+                    : Collections.unmodifiableSet(new LinkedHashSet<>(applied));
         }
         return cachedSnapshot;
     }
@@ -55,7 +54,7 @@ public final class AppliedTabEntries {
         if (cachedScan == null) {
             cachedScan = applied.isEmpty()
                     ? Collections.emptyList()
-                    : Collections.unmodifiableList(new ArrayList<RefreshQueue.Pair>(applied));
+                    : Collections.unmodifiableList(new ArrayList<>(applied));
         }
         return cachedScan;
     }

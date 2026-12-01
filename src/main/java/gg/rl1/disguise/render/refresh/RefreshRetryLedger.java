@@ -12,11 +12,11 @@ import java.util.UUID;
 public final class RefreshRetryLedger {
     private final int maxRetries;
     private final int capacity;
-    private final Set<RefreshQueue.Pair> terminal = new LinkedHashSet<RefreshQueue.Pair>();
+    private final Set<RefreshQueue.Pair> terminal = new LinkedHashSet<>();
     private long exhausted;
     private long overflow;
     private final Map<RefreshQueue.Pair, Integer> failures =
-            new HashMap<RefreshQueue.Pair, Integer>();
+            new HashMap<>();
 
     public RefreshRetryLedger(int maxRetries, int capacity) {
         if (maxRetries < 0 || capacity < 1) {
@@ -67,10 +67,8 @@ public final class RefreshRetryLedger {
 
     public void forget(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
-        failures.keySet().removeIf(pair -> playerId.equals(pair.getViewer())
-                || playerId.equals(pair.getSubject()));
-        terminal.removeIf(pair -> playerId.equals(pair.getViewer())
-                || playerId.equals(pair.getSubject()));
+        failures.keySet().removeIf(pair -> pair.involves(playerId));
+        terminal.removeIf(pair -> pair.involves(playerId));
     }
 
     public int size() { return failures.size(); }

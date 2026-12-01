@@ -22,6 +22,10 @@ public final class RefreshQueue {
         public UUID getViewer() { return viewer; }
         public UUID getSubject() { return subject; }
 
+        public boolean involves(UUID player) {
+            return viewer.equals(player) || subject.equals(player);
+        }
+
         @Override public boolean equals(Object other) {
             if (this == other) return true;
             if (!(other instanceof Pair)) return false;
@@ -33,8 +37,8 @@ public final class RefreshQueue {
     }
 
     private final int capacity;
-    private final LinkedHashSet<Pair> normal = new LinkedHashSet<Pair>();
-    private final LinkedHashSet<Pair> urgent = new LinkedHashSet<Pair>();
+    private final LinkedHashSet<Pair> normal = new LinkedHashSet<>();
+    private final LinkedHashSet<Pair> urgent = new LinkedHashSet<>();
     private long droppedCosmetic;
     private long droppedRestoration;
 
@@ -108,7 +112,7 @@ public final class RefreshQueue {
         if (size() == 0) {
             return Collections.emptyList();
         }
-        List<Pair> out = new ArrayList<Pair>(Math.min(limit, size()));
+        List<Pair> out = new ArrayList<>(Math.min(limit, size()));
         drain(urgent, out, limit);
         drain(normal, out, limit);
         return out;
@@ -132,8 +136,8 @@ public final class RefreshQueue {
 
     public void forget(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
-        normal.removeIf(pair -> pair.viewer.equals(playerId) || pair.subject.equals(playerId));
-        urgent.removeIf(pair -> pair.viewer.equals(playerId) || pair.subject.equals(playerId));
+        normal.removeIf(pair -> pair.involves(playerId));
+        urgent.removeIf(pair -> pair.involves(playerId));
     }
 
     public int size() { return normal.size() + urgent.size(); }
@@ -149,7 +153,7 @@ public final class RefreshQueue {
     public int pendingRestorations() { return urgent.size(); }
 
     public List<Pair> pendingRestorationSnapshot() {
-        return Collections.unmodifiableList(new ArrayList<Pair>(urgent));
+        return Collections.unmodifiableList(new ArrayList<>(urgent));
     }
     public long droppedCosmetic() { return droppedCosmetic; }
     public long droppedRestoration() { return droppedRestoration; }

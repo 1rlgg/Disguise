@@ -103,10 +103,10 @@ public final class DisguiseCommand implements CommandExecutor {
                 if (args.length == 3) return inspect(sender, args);
                 break;
             case "skin":
-                if (args.length == 3) return setSkin(sender, args);
+                if (args.length == 3) return setSkin(sender, args, false);
                 break;
             case "viewskin":
-                if (args.length == 4) return setViewerSkin(sender, args);
+                if (args.length == 4) return setSkin(sender, args, true);
                 break;
             case "set":
                 if (args.length == 3) return setAlias(sender, args);
@@ -210,23 +210,17 @@ public final class DisguiseCommand implements CommandExecutor {
         return true;
     }
 
-    private boolean setSkin(CommandSender sender, String[] args) {
+    private boolean setSkin(CommandSender sender, String[] args, boolean viewerSpecific) {
         if (!skinLookupAvailable(sender)) return true;
-        Player target = find(sender, args[1]);
+        Player viewer = viewerSpecific ? find(sender, args[1]) : null;
+        if (viewerSpecific && viewer == null) return true;
+        Player target = find(sender, args[viewerSpecific ? 2 : 1]);
         if (target == null) return true;
-        UUID source = skinSource(sender, args[2]);
-        if (source != null) skins.apply(sender, target, source);
-        return true;
-    }
-
-    private boolean setViewerSkin(CommandSender sender, String[] args) {
-        if (!skinLookupAvailable(sender)) return true;
-        Player viewer = find(sender, args[1]);
-        if (viewer == null) return true;
-        Player target = find(sender, args[2]);
-        if (target == null) return true;
-        UUID source = skinSource(sender, args[3]);
-        if (source != null) skins.applyForViewer(sender, viewer, target, source);
+        UUID source = skinSource(sender, args[viewerSpecific ? 3 : 2]);
+        if (source != null) {
+            if (viewerSpecific) skins.applyForViewer(sender, viewer, target, source);
+            else skins.apply(sender, target, source);
+        }
         return true;
     }
 

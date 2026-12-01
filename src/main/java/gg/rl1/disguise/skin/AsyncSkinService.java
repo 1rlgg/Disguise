@@ -38,7 +38,7 @@ public final class AsyncSkinService implements AutoCloseable {
             throw new IllegalArgumentException("Invalid worker or queue limits");
         }
         this.executor = new ThreadPoolExecutor(workers, workers, 30L, TimeUnit.SECONDS,
-                new ArrayBlockingQueue<Runnable>(queueCapacity), task -> {
+                new ArrayBlockingQueue<>(queueCapacity), task -> {
                     Thread thread = new Thread(task, "Disguise-skin-lookup");
                     thread.setDaemon(true);
                     return thread;
@@ -48,7 +48,7 @@ public final class AsyncSkinService implements AutoCloseable {
 
     public CompletableFuture<SkinProperty> lookup(UUID id) {
         Objects.requireNonNull(id, "id");
-        CompletableFuture<SkinProperty> shared;
+        final CompletableFuture<SkinProperty> shared;
         synchronized (this) {
             if (closed) {
                 return failed(new IllegalStateException("Skin service is closed"));
@@ -57,25 +57,24 @@ public final class AsyncSkinService implements AutoCloseable {
             if (cached.isPresent()) {
                 return CompletableFuture.completedFuture(cached.get());
             }
-            shared = inFlight.get(id);
-            if (shared != null) {
-                return shared.thenApply(value -> value);
+            CompletableFuture<SkinProperty> existing = inFlight.get(id);
+            if (existing != null) {
+                return existing.thenApply(value -> value);
             }
             if (failures.blocked(id)) {
                 return failed(new IllegalStateException("Skin lookup temporarily unavailable; retry shortly"));
             }
-            shared = new CompletableFuture<SkinProperty>();
+            shared = new CompletableFuture<>();
             inFlight.put(id, shared);
         }
 
-        final CompletableFuture<SkinProperty> taskFuture = shared;
         try {
-            executor.execute(() -> resolve(id, taskFuture));
+            executor.execute(() -> resolve(id, shared));
         } catch (RejectedExecutionException ex) {
             synchronized (this) {
-                inFlight.remove(id, taskFuture);
+                inFlight.remove(id, shared);
             }
-            taskFuture.completeExceptionally(ex);
+            shared.completeExceptionally(ex);
         }
         return shared.thenApply(value -> value);
     }
@@ -123,7 +122,7 @@ public final class AsyncSkinService implements AutoCloseable {
     }
 
     private static <T> CompletableFuture<T> failed(Throwable failure) {
-        CompletableFuture<T> future = new CompletableFuture<T>();
+        CompletableFuture<T> future = new CompletableFuture<>();
         future.completeExceptionally(failure);
         return future;
     }

@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public final class DeferredRefreshBacklog {
     private final int capacity;
-    private final LinkedHashSet<RefreshQueue.Pair> deferred = new LinkedHashSet<RefreshQueue.Pair>();
+    private final LinkedHashSet<RefreshQueue.Pair> deferred = new LinkedHashSet<>();
     private long overflow;
 
     public DeferredRefreshBacklog(int capacity) {
@@ -71,8 +71,7 @@ public final class DeferredRefreshBacklog {
 
     public void forget(UUID playerId) {
         Objects.requireNonNull(playerId, "playerId");
-        deferred.removeIf(pair -> playerId.equals(pair.getViewer())
-                || playerId.equals(pair.getSubject()));
+        deferred.removeIf(pair -> pair.involves(playerId));
     }
 
     public int size() {

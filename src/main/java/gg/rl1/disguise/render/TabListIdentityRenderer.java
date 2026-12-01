@@ -30,7 +30,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     private final RefreshQueue pending;
     private final AppliedTabEntries applied = new AppliedTabEntries();
     private final Set<RefreshQueue.Pair> manualRestores =
-            new HashSet<RefreshQueue.Pair>();
+            new HashSet<>();
     private final RefreshRetryLedger retries;
     private final DeferredRefreshBacklog deferred;
     private final RestorationReconciler reconciler = new RestorationReconciler();
@@ -89,9 +89,10 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         boolean current = state != null && state.getDisguiseFor(viewer, subject).isPresent();
         if (!manualRestorationAllowed(applied.contains(viewer, subject),
                 current, viewer.equals(subject))) return false;
-        retries.succeeded(new RefreshQueue.Pair(viewer, subject));
+        RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
+        retries.succeeded(pair);
         if (!enqueueRestoration(viewer, subject)) return false;
-        manualRestores.add(new RefreshQueue.Pair(viewer, subject));
+        manualRestores.add(pair);
         return true;
     }
 
@@ -168,7 +169,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     public void forget(UUID id) {
         assertPrimaryThread();
         pending.forget(id);
-        manualRestores.removeIf(pair -> id.equals(pair.getViewer()) || id.equals(pair.getSubject()));
+        manualRestores.removeIf(pair -> pair.involves(id));
         deferred.forget(id);
         retries.forget(id);
         applied.forget(id);
@@ -270,27 +271,24 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             if (currentDisguise || applied.contains(pair)) {
                 applied.applied(pair);
             }
-            boolean retry = retries.shouldRetry(pair);
-            if (retry) {
-                boolean restore = state != null && !currentDisguise;
-                if (restore) {
-                    boolean admitted = enqueueRestoration(pair.getViewer(), pair.getSubject());
-                    if (admitted && manualRestore) {
-                        manualRestores.add(pair);
-                    }
-                    if (!admitted) {
-                        retries.succeeded(pair);
-                        retry = false;
-                    }
-                } else if (!pending.offer(pair) && !deferred.offer(pair)) {
-                    retries.succeeded(pair);
-                    retry = false;
-                }
-            }
+            boolean retry = retryRefresh(pair, state != null && !currentDisguise, manualRestore);
             logger.log(Level.WARNING, (retry ? "Retrying" : "Giving up on")
                     + " failed refresh for viewer " + viewer.getUniqueId()
                     + " subject " + subject.getUniqueId(), ex);
         }
+    }
+
+    private boolean retryRefresh(RefreshQueue.Pair pair, boolean restore, boolean manualRestore) {
+        if (!retries.shouldRetry(pair)) return false;
+        boolean queued;
+        if (restore) {
+            queued = enqueueRestoration(pair.getViewer(), pair.getSubject());
+            if (queued && manualRestore) manualRestores.add(pair);
+        } else {
+            queued = pending.offer(pair) || deferred.offer(pair);
+        }
+        if (!queued) retries.succeeded(pair);
+        return queued;
     }
 
     public void flush(int maxPerTick) {
