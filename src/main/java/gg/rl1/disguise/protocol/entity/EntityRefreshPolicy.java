@@ -18,7 +18,7 @@ public final class EntityRefreshPolicy {
     }
 
     public static boolean withinTrackingRange(double distanceSquared, int viewDistanceChunks) {
-        if (Double.isNaN(distanceSquared) || Double.isInfinite(distanceSquared) || distanceSquared < 0
+        if (!Double.isFinite(distanceSquared) || distanceSquared < 0
                 || viewDistanceChunks < 1) return false;
         double limit = Math.min(viewDistanceChunks * 16.0D, 48.0D);
         return distanceSquared <= limit * limit;

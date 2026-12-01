@@ -39,10 +39,10 @@ public final class PlayerInfoTabRefresh {
         if (viewer.equals(subject) || !viewer.isOnline() || !subject.isOnline() || !viewer.canSee(subject)) return;
 
         WrappedGameProfile realProfile = WrappedGameProfile.fromPlayer(subject);
+        String listName = subject.getPlayerListName();
         PlayerInfoData original = new PlayerInfoData(realProfile, 0,
                 EnumWrappers.NativeGameMode.valueOf(subject.getGameMode().name()),
-                WrappedChatComponent.fromText(subject.getPlayerListName() == null
-                        ? subject.getName() : subject.getPlayerListName()));
+                WrappedChatComponent.fromText(listName == null ? subject.getName() : listName));
         List<PlayerInfoData> input = Collections.singletonList(original);
         List<PlayerInfoData> output = originalOnly ? input
                 : rewriter.rewrite(viewer.getUniqueId(), input);

@@ -8,6 +8,7 @@ import gg.rl1.disguise.protocol.entity.EntityRefreshPolicy;
 
 import com.comphenix.protocol.PacketType;
 import gg.rl1.disguise.api.DisguiseService;
+import gg.rl1.disguise.api.Disguise;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
@@ -43,7 +44,7 @@ public final class LegacyEntityRefresh {
     private boolean mayRefreshNameplate(Player viewer, Player subject) {
         String alias = disguises == null ? null : disguises.getDisguiseFor(
                 viewer.getUniqueId(), subject.getUniqueId())
-                .map(disguise -> disguise.getName()).orElse(null);
+                .map(Disguise::getName).orElse(null);
         Player conflicting = alias == null ? null : Bukkit.getPlayerExact(alias);
         boolean aliasCollision = conflicting != null && conflicting.isOnline()
                 && !conflicting.getUniqueId().equals(subject.getUniqueId());
@@ -51,7 +52,7 @@ public final class LegacyEntityRefresh {
         if (!aliasCollision && alias != null && disguises != null) {
             Collection<UUID> candidates = disguises.subjectIds();
             if (candidates.isEmpty()) {
-                candidates = new ArrayList<UUID>();
+                candidates = new ArrayList<>();
                 for (Player online : Bukkit.getOnlinePlayers()) {
                     candidates.add(online.getUniqueId());
                 }

@@ -55,8 +55,7 @@ public final class RefreshQueue {
 
     public boolean offer(Pair pair) {
         Objects.requireNonNull(pair, "pair");
-        if (pair.viewer.equals(pair.subject)) return true;
-        if (contains(pair)) return true;
+        if (pair.viewer.equals(pair.subject) || contains(pair)) return true;
         if (size() >= capacity) {
             droppedCosmetic++;
             return false;
@@ -73,8 +72,7 @@ public final class RefreshQueue {
                                     Consumer<Pair> onCosmeticEvicted) {
         Objects.requireNonNull(onCosmeticEvicted, "onCosmeticEvicted");
         Pair pair = new Pair(viewer, subject);
-        if (viewer.equals(subject)) return true;
-        if (urgent.contains(pair)) return true;
+        if (viewer.equals(subject) || urgent.contains(pair)) return true;
         if (normal.remove(pair)) {
             urgent.add(pair);
             return true;

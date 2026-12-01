@@ -31,7 +31,7 @@ public final class TrackedSpawnPackets {
     private final long ttlNanos;
     private final LongSupplier clock;
     private final LinkedHashMap<RefreshQueue.Pair, Snapshot> cache =
-            new LinkedHashMap<RefreshQueue.Pair, Snapshot>(16, 0.75f, true);
+            new LinkedHashMap<>(16, 0.75f, true);
 
     private final Map<UUID, Map<RefreshQueue.Pair, Integer>> byViewer = new HashMap<>();
 
@@ -61,8 +61,8 @@ public final class TrackedSpawnPackets {
         cache.put(key, new Snapshot(entityId, packet.deepClone(), clock.getAsLong()));
         byViewer.computeIfAbsent(viewer, ignored -> new HashMap<>()).put(key, entityId);
         while (cache.size() > capacity) {
-            Iterator<Map.Entry<RefreshQueue.Pair, Snapshot>> iterator = cache.entrySet().iterator();
-            RefreshQueue.Pair evicted = iterator.next().getKey();
+            Iterator<RefreshQueue.Pair> iterator = cache.keySet().iterator();
+            RefreshQueue.Pair evicted = iterator.next();
             iterator.remove();
             unindex(evicted);
         }
@@ -85,7 +85,7 @@ public final class TrackedSpawnPackets {
         if (entityIds == null || entityIds.length == 0) return;
         Map<RefreshQueue.Pair, Integer> keys = byViewer.get(viewer);
         if (keys == null) return;
-        Set<Integer> ids = new HashSet<Integer>();
+        Set<Integer> ids = new HashSet<>();
         for (int id : entityIds) {
             ids.add(id);
         }
@@ -112,7 +112,7 @@ public final class TrackedSpawnPackets {
         Iterator<RefreshQueue.Pair> iterator = cache.keySet().iterator();
         while (iterator.hasNext()) {
             RefreshQueue.Pair key = iterator.next();
-            if (key.getViewer().equals(playerId) || key.getSubject().equals(playerId)) {
+            if (key.involves(playerId)) {
                 iterator.remove();
                 unindex(key);
             }

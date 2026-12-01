@@ -93,16 +93,8 @@ public final class MojangSkinSource implements SkinSource {
                     + input.substring(14, 18) + input.substring(19, 23)
                     + input.substring(24);
         }
-        if (input.length() != 32) {
+        if (!input.matches("[0-9a-fA-F]{32}")) {
             return Optional.empty();
-        }
-        for (int i = 0; i < input.length(); i++) {
-            char digit = input.charAt(i);
-            if (!((digit >= '0' && digit <= '9')
-                    || (digit >= 'a' && digit <= 'f')
-                    || (digit >= 'A' && digit <= 'F'))) {
-                return Optional.empty();
-            }
         }
         String uuid = input.substring(0, 8) + "-" + input.substring(8, 12) + "-"
                 + input.substring(12, 16) + "-" + input.substring(16, 20) + "-"
