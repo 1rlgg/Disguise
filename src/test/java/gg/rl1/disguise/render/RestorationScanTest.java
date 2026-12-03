@@ -1,6 +1,6 @@
 package gg.rl1.disguise.render;
 
-import gg.rl1.disguise.render.restoration.RestorationReconciler;
+import gg.rl1.disguise.render.restoration.RestorationScan;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -9,13 +9,13 @@ import java.util.UUID;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-public class RestorationReconcilerTest {
+public class RestorationScanTest {
     private RefreshQueue.Pair pair() {
         return new RefreshQueue.Pair(UUID.randomUUID(), UUID.randomUUID());
     }
 
     @Test public void scansAllEntriesAcrossMultipleBoundedCalls() {
-        RestorationReconciler scanner = new RestorationReconciler();
+        RestorationScan scanner = new RestorationScan();
         List<RefreshQueue.Pair> entries = Arrays.asList(pair(), pair(), pair(), pair(), pair());
         assertEquals(entries.subList(0, 2), scanner.scan(entries, p -> true, 2));
         assertEquals(entries.subList(2, 4), scanner.scan(entries, p -> true, 2));
@@ -24,14 +24,14 @@ public class RestorationReconcilerTest {
     }
 
     @Test public void onlySelectsAppliedPairsThatNoLongerHaveDisguises() {
-        RestorationReconciler scanner = new RestorationReconciler();
+        RestorationScan scanner = new RestorationScan();
         RefreshQueue.Pair active = pair(), undisguised = pair();
         assertEquals(Collections.singletonList(undisguised),
                 scanner.scan(Arrays.asList(active, undisguised), undisguised::equals, 10));
     }
 
     @Test public void wrapsWithoutMakingAnotherFullCollectionCopy() {
-        RestorationReconciler scanner = new RestorationReconciler();
+        RestorationScan scanner = new RestorationScan();
         List<RefreshQueue.Pair> entries = Arrays.asList(pair(), pair(), pair());
         assertEquals(entries.subList(0, 2), scanner.scan(entries, p -> true, 2));
         assertEquals(Arrays.asList(entries.get(2), entries.get(0)),
@@ -43,18 +43,18 @@ public class RestorationReconcilerTest {
     }
 
     @Test public void shutdownSelectionDoesNotChangeScanPosition() {
-        RestorationReconciler scanner = new RestorationReconciler();
+        RestorationScan scanner = new RestorationScan();
         List<RefreshQueue.Pair> entries = Arrays.asList(pair(), pair(), pair());
         assertEquals(entries.subList(0, 1), scanner.scan(entries, p -> true, 1));
 
         assertEquals(entries.subList(0, 2),
-                RestorationReconciler.selectPrioritized(entries, Collections.emptyList(), 2));
-        assertEquals(1, RestorationReconciler.omitted(entries.size(), 2));
+                RestorationScan.selectPrioritized(entries, Collections.emptyList(), 2));
+        assertEquals(1, RestorationScan.omitted(entries.size(), 2));
         assertEquals(entries.subList(1, 2), scanner.scan(entries, p -> true, 1));
     }
 
     @Test public void emptyRegistryAndResetAreSafe() {
-        RestorationReconciler scanner = new RestorationReconciler();
+        RestorationScan scanner = new RestorationScan();
         assertTrue(scanner.scan(Collections.emptyList(), pair -> true, 5).isEmpty());
         scanner.reset();
         assertTrue(scanner.scan(Collections.emptyList(), pair -> true, 5).isEmpty());
@@ -62,10 +62,10 @@ public class RestorationReconcilerTest {
 
     @Test(expected = IllegalArgumentException.class)
     public void rejectUnboundedInvalidScan() {
-        new RestorationReconciler().scan(Collections.emptyList(), pair -> true, 0);
+        new RestorationScan().scan(Collections.emptyList(), pair -> true, 0);
     }
     @Test public void wrapAroundWorksForLinkedHashSet() {
-        RestorationReconciler scanner = new RestorationReconciler();
+        RestorationScan scanner = new RestorationScan();
         List<RefreshQueue.Pair> ordered = Arrays.asList(pair(), pair(), pair(), pair());
         java.util.LinkedHashSet<RefreshQueue.Pair> entries =
                 new java.util.LinkedHashSet<RefreshQueue.Pair>(ordered);
@@ -77,7 +77,7 @@ public class RestorationReconcilerTest {
     }
 
     @Test public void scansNonRandomAccessCollectionsWithoutCopyingThem() {
-        RestorationReconciler scanner = new RestorationReconciler();
+        RestorationScan scanner = new RestorationScan();
         List<RefreshQueue.Pair> source = Arrays.asList(pair(), pair(), pair());
         java.util.Collection<RefreshQueue.Pair> entries = new java.util.AbstractCollection<RefreshQueue.Pair>() {
             @Override public java.util.Iterator<RefreshQueue.Pair> iterator() {

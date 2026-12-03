@@ -1,8 +1,8 @@
 package gg.rl1.disguise.render;
 
-import gg.rl1.disguise.render.refresh.DeferredRefreshBacklog;
+import gg.rl1.disguise.render.refresh.DeferredRefreshes;
 import gg.rl1.disguise.render.restoration.AppliedTabEntries;
-import gg.rl1.disguise.render.restoration.RestorationReconciler;
+import gg.rl1.disguise.render.restoration.RestorationScan;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -14,7 +14,7 @@ public class RestorationCosmeticBurstTest {
     @Test public void urgentBurstPreservesDisplacedAliasUpdatesWithoutDuplicateSends() {
         UUID viewer = UUID.randomUUID();
         RefreshQueue primary = new RefreshQueue(8);
-        DeferredRefreshBacklog deferred = new DeferredRefreshBacklog(16);
+        DeferredRefreshes deferred = new DeferredRefreshes(16);
         Set<UUID> expected = new HashSet<UUID>();
         for (int i = 0; i < 8; i++) {
             UUID subject = new UUID(i + 1, 1);
@@ -53,11 +53,11 @@ public class RestorationCosmeticBurstTest {
             applied.applied(new RefreshQueue.Pair(viewer, subject));
             if (i >= 20) queue.offerRestoration(viewer, subject);
         }
-        java.util.List<RefreshQueue.Pair> chosen = RestorationReconciler.selectPrioritized(
+        java.util.List<RefreshQueue.Pair> chosen = RestorationScan.selectPrioritized(
                 applied.snapshot(), queue.pendingRestorationSnapshot(), 8);
         assertEquals(8, chosen.size());
         for (int i = 0; i < 4; i++)
             assertEquals(21 + i, chosen.get(i).getSubject().getMostSignificantBits());
-        assertEquals(16, RestorationReconciler.omitted(applied.size(), 8));
+        assertEquals(16, RestorationScan.omitted(applied.size(), 8));
     }
 }

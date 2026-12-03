@@ -4,7 +4,7 @@ package gg.rl1.disguise.render;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-public class RefreshWorkMeterTest {
+public class RefreshStatsTest {
     @Test public void reportsAveragePeakAndProcessedPairCounts() {
         TabListIdentityRenderer.RefreshStats meter = new TabListIdentityRenderer.RefreshStats();
         assertEquals(0, meter.averageMicros());

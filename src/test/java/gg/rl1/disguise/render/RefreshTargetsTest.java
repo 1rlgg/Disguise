@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-public class RefreshTargetPlannerTest {
+public class RefreshTargetsTest {
     @Test public void doesNotRefreshUnrelatedPlayers() {
         InMemoryDisguiseService registry = new InMemoryDisguiseService();
         UUID joining = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID();

@@ -13,7 +13,7 @@ import java.util.RandomAccess;
 import java.util.Set;
 import java.util.function.Predicate;
 
-public final class RestorationReconciler {
+public final class RestorationScan {
     private int offset;
 
     public List<RefreshQueue.Pair> scan(Collection<RefreshQueue.Pair> applied,

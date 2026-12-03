@@ -7,12 +7,12 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.UUID;
 
-public final class DeferredRefreshBacklog {
+public final class DeferredRefreshes {
     private final int capacity;
     private final LinkedHashSet<RefreshQueue.Pair> deferred = new LinkedHashSet<>();
     private long overflow;
 
-    public DeferredRefreshBacklog(int capacity) {
+    public DeferredRefreshes(int capacity) {
         if (capacity < 1) {
             throw new IllegalArgumentException("capacity must be positive");
         }

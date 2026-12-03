@@ -1,16 +1,16 @@
 package gg.rl1.disguise.render;
 
-import gg.rl1.disguise.render.refresh.DeferredRefreshBacklog;
+import gg.rl1.disguise.render.refresh.DeferredRefreshes;
 
 import java.util.UUID;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-public class DeferredRefreshBacklogTest {
+public class DeferredRefreshesTest {
     @Test public void replaysRejectedCosmeticsAfterUrgentRestorationDrains() {
         UUID viewer = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID();
         RefreshQueue primary = new RefreshQueue(1);
-        DeferredRefreshBacklog deferred = new DeferredRefreshBacklog(2);
+        DeferredRefreshes deferred = new DeferredRefreshes(2);
         primary.offerRestoration(viewer, a);
         assertTrue(deferred.offer(viewer, b));
         assertEquals(0, deferred.drainTo(primary, 2));
@@ -23,7 +23,7 @@ public class DeferredRefreshBacklogTest {
     @Test public void duplicatePrimaryWorkPrunesDeferredEntryEvenWhenPrimaryFull() {
         UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID();
         RefreshQueue primary = new RefreshQueue(1);
-        DeferredRefreshBacklog deferred = new DeferredRefreshBacklog(2);
+        DeferredRefreshes deferred = new DeferredRefreshes(2);
         deferred.offer(viewer, subject);
         primary.offerRestoration(viewer, subject);
         assertEquals(0, deferred.drainTo(primary, 1));
@@ -36,7 +36,7 @@ public class DeferredRefreshBacklogTest {
         UUID viewer = UUID.randomUUID(), first = UUID.randomUUID(),
                 second = UUID.randomUUID(), restore = UUID.randomUUID();
         RefreshQueue primary = new RefreshQueue(2);
-        DeferredRefreshBacklog backlog = new DeferredRefreshBacklog(2);
+        DeferredRefreshes backlog = new DeferredRefreshes(2);
         primary.offer(viewer, first);
         primary.offer(viewer, second);
         primary.offerRestoration(viewer, restore, pair ->
@@ -50,7 +50,7 @@ public class DeferredRefreshBacklogTest {
 
     @Test public void urgentRestorationCancelsStaleCosmeticWork() {
         UUID viewer = UUID.randomUUID(), subject = UUID.randomUUID();
-        DeferredRefreshBacklog backlog = new DeferredRefreshBacklog(2);
+        DeferredRefreshes backlog = new DeferredRefreshes(2);
         backlog.offer(viewer, subject);
         assertTrue(backlog.cancel(viewer, subject));
         assertFalse(backlog.cancel(viewer, subject));
@@ -59,7 +59,7 @@ public class DeferredRefreshBacklogTest {
 
     @Test public void duplicateOffersAreCoalescedAndOverflowIsCounted() {
         UUID viewer = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID();
-        DeferredRefreshBacklog deferred = new DeferredRefreshBacklog(1);
+        DeferredRefreshes deferred = new DeferredRefreshes(1);
         assertTrue(deferred.offer(viewer, a));
         assertTrue(deferred.offer(viewer, a));
         assertFalse(deferred.offer(viewer, b));
@@ -72,11 +72,11 @@ public class DeferredRefreshBacklogTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void invalidCapacityIsRejected() { new DeferredRefreshBacklog(0); }
+    public void invalidCapacityIsRejected() { new DeferredRefreshes(0); }
     @Test public void duplicateInspectionIsBounded() {
         UUID viewer = UUID.randomUUID();
         RefreshQueue primary = new RefreshQueue(8);
-        DeferredRefreshBacklog backlog = new DeferredRefreshBacklog(8);
+        DeferredRefreshes backlog = new DeferredRefreshes(8);
         for (int i = 0; i < 8; i++) {
             RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, new UUID(0, i));
             primary.offer(pair);
@@ -88,7 +88,7 @@ public class DeferredRefreshBacklogTest {
 
     @Test public void promotionRetainsOriginalPairInstance() {
         RefreshQueue primary = new RefreshQueue(1);
-        DeferredRefreshBacklog backlog = new DeferredRefreshBacklog(1);
+        DeferredRefreshes backlog = new DeferredRefreshes(1);
         RefreshQueue.Pair pair = new RefreshQueue.Pair(UUID.randomUUID(), UUID.randomUUID());
         assertTrue(backlog.offer(pair));
         assertEquals(1, backlog.drainTo(primary, 1));
@@ -96,7 +96,7 @@ public class DeferredRefreshBacklogTest {
     }
 
     @Test public void cancellationByPairReleasesCapacityWithoutReorderingRemainingWork() {
-        DeferredRefreshBacklog backlog = new DeferredRefreshBacklog(2);
+        DeferredRefreshes backlog = new DeferredRefreshes(2);
         RefreshQueue queue = new RefreshQueue(2);
         UUID viewer = UUID.randomUUID();
         RefreshQueue.Pair first = new RefreshQueue.Pair(viewer, UUID.randomUUID());

@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-public final class RefreshRetryLedger {
+public final class RefreshRetries {
     private final int maxRetries;
     private final int capacity;
     private final Set<RefreshQueue.Pair> terminal = new LinkedHashSet<>();
@@ -17,7 +17,7 @@ public final class RefreshRetryLedger {
     private final Map<RefreshQueue.Pair, Integer> failures =
             new HashMap<>();
 
-    public RefreshRetryLedger(int maxRetries, int capacity) {
+    public RefreshRetries(int maxRetries, int capacity) {
         if (maxRetries < 0 || capacity < 1) {
             throw new IllegalArgumentException("Invalid retry limits");
         }

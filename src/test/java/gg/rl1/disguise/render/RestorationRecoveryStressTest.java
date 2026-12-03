@@ -1,7 +1,7 @@
 package gg.rl1.disguise.render;
 
 import gg.rl1.disguise.render.restoration.AppliedTabEntries;
-import gg.rl1.disguise.render.restoration.RestorationReconciler;
+import gg.rl1.disguise.render.restoration.RestorationScan;
 
 import java.util.UUID;
 import org.junit.Test;
@@ -12,7 +12,7 @@ public class RestorationRecoveryStressTest {
         UUID viewer = UUID.randomUUID();
         AppliedTabEntries applied = new AppliedTabEntries();
         RefreshQueue pending = new RefreshQueue(8);
-        RestorationReconciler reconciler = new RestorationReconciler();
+        RestorationScan reconciler = new RestorationScan();
         for (int i = 0; i < 96; i++) {
             UUID subject = new UUID(i + 1L, i + 700L);
             applied.applied(new RefreshQueue.Pair(viewer, subject));

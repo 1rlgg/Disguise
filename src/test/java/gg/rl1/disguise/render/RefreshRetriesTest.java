@@ -1,18 +1,18 @@
 package gg.rl1.disguise.render;
 
-import gg.rl1.disguise.render.refresh.RefreshRetryLedger;
+import gg.rl1.disguise.render.refresh.RefreshRetries;
 
 import java.util.UUID;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
-public class RefreshRetryLedgerTest {
+public class RefreshRetriesTest {
     private RefreshQueue.Pair pair() {
         return new RefreshQueue.Pair(UUID.randomUUID(), UUID.randomUUID());
     }
 
     @Test public void retriesExactlyTwiceAndDropsTrackedFailureState() {
-        RefreshRetryLedger ledger = new RefreshRetryLedger(2, 10);
+        RefreshRetries ledger = new RefreshRetries(2, 10);
         RefreshQueue.Pair pair = pair();
         assertTrue(ledger.shouldRetry(pair));
         assertTrue(ledger.shouldRetry(pair));
@@ -27,7 +27,7 @@ public class RefreshRetryLedgerTest {
     }
 
     @Test public void successResetsFailureAttempts() {
-        RefreshRetryLedger ledger = new RefreshRetryLedger(1, 10);
+        RefreshRetries ledger = new RefreshRetries(1, 10);
         RefreshQueue.Pair pair = pair();
         assertTrue(ledger.shouldRetry(pair));
         ledger.succeeded(pair);
@@ -35,7 +35,7 @@ public class RefreshRetryLedgerTest {
     }
 
     @Test public void forgetClearsBothViewerAndSubject() {
-        RefreshRetryLedger ledger = new RefreshRetryLedger(2, 10);
+        RefreshRetries ledger = new RefreshRetries(2, 10);
         RefreshQueue.Pair pair = pair(), other = pair();
         ledger.shouldRetry(pair);
         ledger.shouldRetry(other);
@@ -46,7 +46,7 @@ public class RefreshRetryLedgerTest {
     }
 
     @Test public void boundedCapacityRejectsUntrackedFailures() {
-        RefreshRetryLedger ledger = new RefreshRetryLedger(2, 1);
+        RefreshRetries ledger = new RefreshRetries(2, 1);
         RefreshQueue.Pair one = pair(), two = pair();
         assertTrue(ledger.shouldRetry(one));
         assertFalse(ledger.shouldRetry(two));
@@ -58,7 +58,7 @@ public class RefreshRetryLedgerTest {
     }
 
     @Test public void forgettingPlayersReleasesTerminalQuarantine() {
-        RefreshRetryLedger ledger = new RefreshRetryLedger(1, 2);
+        RefreshRetries ledger = new RefreshRetries(1, 2);
         RefreshQueue.Pair pair = pair();
         assertTrue(ledger.shouldRetry(pair));
         assertFalse(ledger.shouldRetry(pair));
@@ -68,10 +68,10 @@ public class RefreshRetryLedgerTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void invalidCapacityRejected() { new RefreshRetryLedger(1, 0); }
+    public void invalidCapacityRejected() { new RefreshRetries(1, 0); }
 
     @Test public void zeroRetryBudgetCountsEachExhaustedTransitionOnce() {
-        RefreshRetryLedger ledger = new RefreshRetryLedger(0, 4);
+        RefreshRetries ledger = new RefreshRetries(0, 4);
         RefreshQueue.Pair pair = pair();
         for (int i = 0; i < 100; i++) assertFalse(ledger.shouldRetry(pair));
         assertEquals(1, ledger.exhaustedCount());

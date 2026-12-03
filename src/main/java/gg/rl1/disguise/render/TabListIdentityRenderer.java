@@ -6,10 +6,10 @@ import gg.rl1.disguise.protocol.LegacyEntityRefresh;
 import gg.rl1.disguise.protocol.PacketRewriteBreaker;
 import gg.rl1.disguise.protocol.packet.PlayerInfoTabRefresh;
 import gg.rl1.disguise.render.identity.IdentityTransition;
-import gg.rl1.disguise.render.refresh.DeferredRefreshBacklog;
-import gg.rl1.disguise.render.refresh.RefreshRetryLedger;
+import gg.rl1.disguise.render.refresh.DeferredRefreshes;
+import gg.rl1.disguise.render.refresh.RefreshRetries;
 import gg.rl1.disguise.render.restoration.AppliedTabEntries;
-import gg.rl1.disguise.render.restoration.RestorationReconciler;
+import gg.rl1.disguise.render.restoration.RestorationScan;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.HashSet;
@@ -32,9 +32,9 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     private final RefreshQueue pending;
     private final AppliedTabEntries applied = new AppliedTabEntries();
     private final Set<RefreshQueue.Pair> manualRestores = new HashSet<>();
-    private final RefreshRetryLedger retries;
-    private final DeferredRefreshBacklog deferred;
-    private final RestorationReconciler reconciler = new RestorationReconciler();
+    private final RefreshRetries retries;
+    private final DeferredRefreshes deferred;
+    private final RestorationScan reconciler = new RestorationScan();
     private final RefreshStats stats = new RefreshStats();
     private int ticksSinceReconcile;
     private final DisguiseService state;
@@ -61,8 +61,8 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         this.transport = Objects.requireNonNull(transport, "transport");
         this.logger = Objects.requireNonNull(logger, "logger");
         this.pending = new RefreshQueue(maxQueue);
-        this.retries = new RefreshRetryLedger(2, maxQueue);
-        this.deferred = new DeferredRefreshBacklog(maxQueue);
+        this.retries = new RefreshRetries(2, maxQueue);
+        this.deferred = new DeferredRefreshes(maxQueue);
         this.state = state;
         this.entityRefresh = entityRefresh;
     }
@@ -367,8 +367,8 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         int failed = 0;
         int unavailable = 0;
         Set<RefreshQueue.Pair> remaining = applied.snapshot();
-        int omitted = RestorationReconciler.omitted(remaining.size(), SHUTDOWN_RESTORE_LIMIT);
-        for (RefreshQueue.Pair pair : RestorationReconciler.selectPrioritized(
+        int omitted = RestorationScan.omitted(remaining.size(), SHUTDOWN_RESTORE_LIMIT);
+        for (RefreshQueue.Pair pair : RestorationScan.selectPrioritized(
                 remaining, pending.pendingRestorationSnapshot(), SHUTDOWN_RESTORE_LIMIT)) {
             Player viewer = Bukkit.getPlayer(pair.getViewer());
             Player subject = Bukkit.getPlayer(pair.getSubject());
