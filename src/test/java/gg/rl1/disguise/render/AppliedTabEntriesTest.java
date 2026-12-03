@@ -89,8 +89,8 @@ public class AppliedTabEntriesTest {
         java.util.List<RefreshQueue.Pair> snapshot = entries.scanSnapshot();
         assertSame(snapshot, entries.scanSnapshot());
         assertTrue(snapshot instanceof java.util.RandomAccess);
-        gg.rl1.disguise.render.restoration.RestorationReconciler reconciler =
-                new gg.rl1.disguise.render.restoration.RestorationReconciler();
+        gg.rl1.disguise.render.restoration.RestorationScan reconciler =
+                new gg.rl1.disguise.render.restoration.RestorationScan();
         for (int i = 0; i < 300; i++) {
             assertEquals(snapshot.get(i), reconciler.scan(snapshot, pair -> true, 1).get(0));
         }
