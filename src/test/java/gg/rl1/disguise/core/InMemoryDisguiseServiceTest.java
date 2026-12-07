@@ -67,4 +67,18 @@ public class InMemoryDisguiseServiceTest {
         service.clear();
         assertFalse(service.getDisguiseFor(viewer, subject).isPresent());
     }
+    @Test public void evictedViewerSnapshotIsRebuiltWithoutLeakingOverrides() {
+        InMemoryDisguiseService service = new InMemoryDisguiseService();
+        UUID other = UUID.randomUUID();
+        service.setDisguise(new Disguise(subject, "GlobalName"));
+        service.setDisguise(new Disguise(other, "OtherName"));
+        service.setDisguiseFor(viewer, new Disguise(subject, "OtherName"));
+        assertTrue(service.packetSnapshot(viewer).isEmpty());
+        for (int i = 0; i < 300; i++) {
+            assertEquals(2, service.packetSnapshot(UUID.randomUUID()).size());
+        }
+        assertTrue(service.packetSnapshot(viewer).isEmpty());
+        service.removeDisguiseFor(viewer, subject);
+        assertEquals(2, service.packetSnapshot(viewer).size());
+    }
 }
