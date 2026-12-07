@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
@@ -69,7 +68,7 @@ public final class AsyncSkinService implements AutoCloseable {
 
         try {
             executor.execute(() -> resolve(id, shared));
-        } catch (RejectedExecutionException ex) {
+        } catch (RuntimeException ex) {
             synchronized (this) {
                 inFlight.remove(id, shared);
             }
