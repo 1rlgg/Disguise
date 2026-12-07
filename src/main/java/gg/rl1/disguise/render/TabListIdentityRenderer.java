@@ -87,8 +87,8 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
         if (!manualRestorationAllowed(applied.contains(pair),
                 isDisguised(viewer, subject), viewer.equals(subject))) return false;
-        retries.succeeded(pair);
         if (!enqueueRestoration(pair)) return false;
+        retries.succeeded(pair);
         manualRestores.add(pair);
         return true;
     }
