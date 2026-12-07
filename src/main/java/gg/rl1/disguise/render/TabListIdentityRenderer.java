@@ -34,9 +34,9 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
     private final Set<RefreshQueue.Pair> manualRestores = new HashSet<>();
     private final RefreshRetries retries;
     private final DeferredRefreshes deferred;
-    private final RestorationScan reconciler = new RestorationScan();
+    private final RestorationScan restorationScan = new RestorationScan();
     private final RefreshStats stats = new RefreshStats();
-    private int ticksSinceReconcile;
+    private int ticksSinceScan;
     private final DisguiseService state;
     private final LegacyEntityRefresh entityRefresh;
     private final PacketRewriteBreaker entityGate = new PacketRewriteBreaker(3);
@@ -84,12 +84,9 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
     public boolean requestOriginalRestoration(UUID viewer, UUID subject) {
         checkThread();
-        Objects.requireNonNull(viewer, "viewer");
-        Objects.requireNonNull(subject, "subject");
-        boolean current = isDisguised(viewer, subject);
-        if (!manualRestorationAllowed(applied.contains(viewer, subject),
-                current, viewer.equals(subject))) return false;
         RefreshQueue.Pair pair = new RefreshQueue.Pair(viewer, subject);
+        if (!manualRestorationAllowed(applied.contains(pair),
+                isDisguised(viewer, subject), viewer.equals(subject))) return false;
         retries.succeeded(pair);
         if (!enqueueRestoration(pair)) return false;
         manualRestores.add(pair);
@@ -118,12 +115,16 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         if (currentDisguise) {
             manualRestores.remove(pair);
         }
-        if (pending.offer(pair)) {
-            deferred.cancel(pair);
-        } else if (!deferred.offer(pair) && !capacityWarning) {
+        if (!enqueueCosmetic(pair) && !capacityWarning) {
             capacityWarning = true;
             logger.warning("Tab refresh and deferred queues full; cosmetic updates may be dropped");
         }
+    }
+
+    private boolean enqueueCosmetic(RefreshQueue.Pair pair) {
+        if (!pending.offer(pair)) return deferred.offer(pair);
+        deferred.cancel(pair);
+        return true;
     }
 
     private boolean enqueueRestoration(RefreshQueue.Pair pair) {
@@ -193,12 +194,12 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
     public void refreshViewer(UUID viewerId, Collection<UUID> subjects) {
         checkThread();
-        for (UUID subject : subjects) enqueue(viewerId, subject);
+        for (UUID subject : subjects) enqueue(new RefreshQueue.Pair(viewerId, subject));
     }
 
     public void refreshSubject(UUID subjectId, Collection<UUID> viewers) {
         checkThread();
-        for (UUID viewer : viewers) enqueue(viewer, subjectId);
+        for (UUID viewer : viewers) enqueue(new RefreshQueue.Pair(viewer, subjectId));
     }
 
     public void forget(UUID id) {
@@ -247,14 +248,14 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
 
     private void queueMissingRestores() {
         if (state == null || applied.size() == 0) {
-            ticksSinceReconcile = 0;
+            ticksSinceScan = 0;
             return;
         }
-        if (++ticksSinceReconcile < 20) {
+        if (++ticksSinceScan < 20) {
             return;
         }
-        ticksSinceReconcile = 0;
-        for (RefreshQueue.Pair pair : reconciler.scan(applied.scanSnapshot(), candidate -> {
+        ticksSinceScan = 0;
+        for (RefreshQueue.Pair pair : restorationScan.scan(applied.scanSnapshot(), candidate -> {
             if (retries.suppressed(candidate)
                     || isDisguised(candidate.getViewer(), candidate.getSubject())) {
                 return false;
@@ -323,8 +324,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             queued = enqueueRestoration(pair);
             if (queued && manualRestore) manualRestores.add(pair);
         } else {
-            queued = pending.offer(pair) || deferred.offer(pair);
-            if (pending.contains(pair)) deferred.cancel(pair);
+            queued = enqueueCosmetic(pair);
         }
         if (!queued) retries.succeeded(pair);
         return queued;
@@ -401,9 +401,9 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
         manualRestores.clear();
         deferred.clear();
         retries.clear();
-        reconciler.reset();
+        restorationScan.reset();
         stats.reset();
-        ticksSinceReconcile = 0;
+        ticksSinceScan = 0;
         applied.clear();
         capacityWarning = false;
     }
