@@ -104,4 +104,24 @@ public class EntityRefreshTransactionTest {
             fail("Wrong exception");
         }
     }
+    @Test public void invalidEquipmentDoesNotDestroyEntity() throws Exception {
+        List<String> sent = new ArrayList<>();
+        try {
+            EntityRefreshTransaction.execute("destroy", "spawn", "recovery", "head",
+                    Arrays.asList("hand", null), sent::add);
+            fail("Expected invalid equipment rejection");
+        } catch (NullPointerException expected) {
+            assertTrue(sent.isEmpty());
+        }
+    }
+
+    @Test public void transportCannotChangePreparedEquipmentSequence() throws Exception {
+        List<String> equipment = new ArrayList<>(Arrays.asList("hand", "armor"));
+        List<String> sent = new ArrayList<>();
+        EntityRefreshTransaction.execute("destroy", "spawn", "recovery", "head", equipment, packet -> {
+            sent.add(packet);
+            equipment.clear();
+        });
+        assertEquals(Arrays.asList("destroy", "spawn", "head", "hand", "armor"), sent);
+    }
 }

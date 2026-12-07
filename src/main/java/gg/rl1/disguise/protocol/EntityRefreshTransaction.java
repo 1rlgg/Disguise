@@ -1,6 +1,7 @@
 package gg.rl1.disguise.protocol;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -19,18 +20,20 @@ public final class EntityRefreshTransaction {
         Objects.requireNonNull(head, "head");
         Objects.requireNonNull(equipment, "equipment");
         Objects.requireNonNull(transport, "transport");
+        List<T> prepared = new ArrayList<>(equipment);
+        for (T item : prepared) Objects.requireNonNull(item, "equipment packet");
         try {
             transport.send(destroy);
             transport.send(respawn);
             transport.send(head);
-            for (T item : equipment) {
+            for (T item : prepared) {
                 transport.send(item);
             }
         } catch (InvocationTargetException | RuntimeException failure) {
             trySend(transport, destroy, failure);
             trySend(transport, recoverySpawn, failure);
             trySend(transport, head, failure);
-            for (T item : equipment) {
+            for (T item : prepared) {
                 trySend(transport, item, failure);
             }
             throw failure;
