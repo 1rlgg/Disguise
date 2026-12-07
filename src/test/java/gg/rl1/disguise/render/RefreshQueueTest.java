@@ -213,4 +213,19 @@ public class RefreshQueueTest {
         assertEquals(1, queue.size());
         assertSame(retained, queue.poll(3).get(0));
     }
+    @org.junit.Test public void saturationPreservesUrgentWorkAndQueueCapacity() {
+        RefreshQueue queue = new RefreshQueue(32);
+        java.util.UUID viewer = java.util.UUID.randomUUID();
+        java.util.Set<RefreshQueue.Pair> urgent = new java.util.HashSet<>();
+        for (int i = 0; i < 32; i++) queue.offer(viewer, new java.util.UUID(1, i));
+        for (int i = 0; i < 32; i++) {
+            java.util.UUID subject = new java.util.UUID(2, i);
+            org.junit.Assert.assertTrue(queue.offerRestoration(viewer, subject));
+            urgent.add(new RefreshQueue.Pair(viewer, subject));
+            org.junit.Assert.assertEquals(32, queue.size());
+        }
+        org.junit.Assert.assertFalse(queue.offer(viewer, new java.util.UUID(3, 0)));
+        org.junit.Assert.assertEquals(urgent, new java.util.HashSet<>(queue.poll(32)));
+        org.junit.Assert.assertEquals(0, queue.size());
+    }
 }
