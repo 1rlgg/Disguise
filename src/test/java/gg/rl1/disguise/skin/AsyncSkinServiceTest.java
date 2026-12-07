@@ -152,4 +152,23 @@ public class AsyncSkinServiceTest {
             }
         }
     }
+    @Test public void closedServiceRejectsPreviouslyCachedSource() throws Exception {
+        UUID id = UUID.randomUUID();
+        AtomicInteger calls = new AtomicInteger();
+        AsyncSkinService service = new AsyncSkinService(uuid -> {
+            calls.incrementAndGet();
+            return new SkinProperty("dGVzdA==", "c2ln");
+        }, new SkinCache(10, TimeUnit.MINUTES.toNanos(1)), 1, 2);
+        try {
+            assertNotNull(service.lookup(id).get(2, TimeUnit.SECONDS));
+            service.close();
+            try {
+                service.lookup(id).get(2, TimeUnit.SECONDS);
+                fail("Closed service must reject cached sources");
+            } catch (ExecutionException expected) {
+                assertTrue(expected.getCause() instanceof IllegalStateException);
+            }
+            assertEquals(1, calls.get());
+        } finally { service.close(); }
+    }
 }
