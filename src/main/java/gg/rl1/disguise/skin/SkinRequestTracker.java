@@ -118,8 +118,9 @@ public final class SkinRequestTracker {
             return;
         }
 
-        request.cancelCallback();
+        CompletableFuture<?> previous = request.callback;
         request.callback = callback;
+        if (previous != null && previous != callback) previous.cancel(false);
     }
 
     public synchronized int size() {

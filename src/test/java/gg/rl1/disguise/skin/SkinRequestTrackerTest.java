@@ -166,4 +166,26 @@ public class SkinRequestTrackerTest {
         assertTrue(tracker.isCurrent(null, subject, fresh[0]));
     }
 
+    @Test public void replacementAttachmentIsCancelledWhenOldCallbackRemovesTarget() {
+        SkinRequestTracker tracker = new SkinRequestTracker(1);
+        UUID subject = UUID.randomUUID();
+        long token = tracker.begin(null, subject);
+        java.util.concurrent.CompletableFuture<Void> old = new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<Void> replacement = new java.util.concurrent.CompletableFuture<>();
+        old.whenComplete((value, error) -> tracker.cancel(null, subject));
+        tracker.attach(null, subject, token, old);
+        tracker.attach(null, subject, token, replacement);
+        assertTrue(replacement.isCancelled());
+        assertEquals(0, tracker.size());
+    }
+
+    @Test public void attachingSameCallbackDoesNotCancelIt() {
+        SkinRequestTracker tracker = new SkinRequestTracker(1);
+        UUID subject = UUID.randomUUID();
+        long token = tracker.begin(null, subject);
+        java.util.concurrent.CompletableFuture<Void> callback = new java.util.concurrent.CompletableFuture<>();
+        tracker.attach(null, subject, token, callback);
+        tracker.attach(null, subject, token, callback);
+        assertFalse(callback.isDone());
+    }
 }
