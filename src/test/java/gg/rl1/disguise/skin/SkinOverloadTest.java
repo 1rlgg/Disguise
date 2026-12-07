@@ -65,4 +65,29 @@ public class SkinOverloadTest {
             assertSame(skin, two.get(3, TimeUnit.SECONDS));
         }
     }
+    @Test public void shutdownSettlesQueuedRequestsWithoutStartingTheirSource() throws Exception {
+        CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        AsyncSkinService service = new AsyncSkinService(id -> {
+            calls.incrementAndGet();
+            entered.countDown();
+            try { release.await(4, TimeUnit.SECONDS); }
+            catch (InterruptedException ex) { Thread.currentThread().interrupt(); throw new IOException(ex); }
+            return new SkinProperty("dGVzdA==", "c2ln");
+        }, new SkinCache(8, TimeUnit.MINUTES.toNanos(1)), 1, 2);
+        try {
+            service.lookup(UUID.randomUUID());
+            assertTrue(entered.await(2, TimeUnit.SECONDS));
+            CompletableFuture<SkinProperty> queued = service.lookup(UUID.randomUUID());
+            service.close();
+            try {
+                queued.get(2, TimeUnit.SECONDS);
+                fail("Queued request must fail on shutdown");
+            } catch (ExecutionException expected) {
+                assertTrue(expected.getCause() instanceof IllegalStateException);
+            }
+            assertEquals(1, calls.get());
+            assertEquals(0, service.pendingLookups());
+        } finally { release.countDown(); service.close(); }
+    }
 }
