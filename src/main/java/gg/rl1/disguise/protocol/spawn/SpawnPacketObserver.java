@@ -29,6 +29,7 @@ public final class SpawnPacketObserver extends PacketAdapter {
                 Integer entityId = event.getPacket().getIntegers().read(0);
                 if (subject != null && entityId != null) {
                     snapshots.capture(viewer, subject, entityId, event.getPacket());
+                    if (observationTripped.get()) snapshots.clear();
                 }
             } else if (event.getPacketType() == PacketType.Play.Server.ENTITY_DESTROY
                     && !snapshots.isEmpty()) {
