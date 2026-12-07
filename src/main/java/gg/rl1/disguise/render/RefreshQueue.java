@@ -74,6 +74,7 @@ public final class RefreshQueue {
     }
 
     boolean offerRestoration(Pair pair, Consumer<Pair> onCosmeticEvicted) {
+        Objects.requireNonNull(pair, "pair");
         Objects.requireNonNull(onCosmeticEvicted, "onCosmeticEvicted");
         if (pair.viewer.equals(pair.subject) || urgent.contains(pair)) return true;
         if (normal.remove(pair)) {

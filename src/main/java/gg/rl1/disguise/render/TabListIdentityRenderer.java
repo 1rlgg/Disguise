@@ -324,6 +324,7 @@ public final class TabListIdentityRenderer implements Consumer<IdentityTransitio
             if (queued && manualRestore) manualRestores.add(pair);
         } else {
             queued = pending.offer(pair) || deferred.offer(pair);
+            if (pending.contains(pair)) deferred.cancel(pair);
         }
         if (!queued) retries.succeeded(pair);
         return queued;
