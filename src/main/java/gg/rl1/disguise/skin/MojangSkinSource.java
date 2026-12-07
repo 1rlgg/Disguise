@@ -72,8 +72,10 @@ public final class MojangSkinSource implements SkinSource {
                 JsonObject property = element.getAsJsonObject();
                 if (isString(property.get("name")) && "textures".equals(property.get("name").getAsString())
                         && isString(property.get("value")) && isString(property.get("signature"))) {
-                    return new SkinProperty(property.get("value").getAsString(),
+                    SkinProperty skin = new SkinProperty(property.get("value").getAsString(),
                             property.get("signature").getAsString());
+                    if (!skin.isSigned()) throw new IOException("Mojang profile has unsigned textures");
+                    return skin;
                 }
             }
             throw new IOException("Mojang profile has no signed textures property");

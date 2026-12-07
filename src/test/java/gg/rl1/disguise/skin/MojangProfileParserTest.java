@@ -54,4 +54,8 @@ public class MojangProfileParserTest {
         for (int i = 0; i < 32769; i++) body.append(' ');
         MojangSkinSource.signedTextures(id, body.toString());
     }
+    @Test(expected = IOException.class)
+    public void rejectsEmptySignature() throws Exception {
+        MojangSkinSource.signedTextures(id, response(id).replace("\"c2ln\"", "\"\""));
+    }
 }
